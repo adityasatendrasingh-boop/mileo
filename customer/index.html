@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>mileo</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome (Replacing Lucide Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#42c4a5',
+                            dark: '#36a187',
+                            yellow: '#f4c329',
+                            light: '#ebf9f6',
+                            green: '#059669' // Added from Sell Wizard
+                        },
+                        dark: '#333333'
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions */
+        #mobile-drawer { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .drawer-open { transform: translateX(0) !important; }
+        
+        /* Tap highlights */
+        * { -webkit-tap-highlight-color: transparent; }
+        
+        /* Responsive text sizing */
+        html { font-size: 14px; }
+        @media (min-width: 768px) { html { font-size: 16px; } }
+
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+        /* Loader Animation */
+        .animate-spin { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* Dropdown Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #e5e7eb; border-radius: 4px; }
+
+        /* Fade In Animation */
+        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Fade In Up */
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="font-sans text-dark bg-gray-50 overflow-x-hidden flex flex-col min-h-screen">
+
+    <!-- =======================
+          GLOBAL COMPONENTS
+    ======================== -->
+
+    <!-- Drawer Overlay -->
+    <div id="drawer-overlay" class="fixed inset-0 bg-black/60 z-[60] hidden opacity-0 transition-opacity duration-300"></div>
+    
+    <!-- Navigation Drawer -->
+    <div id="mobile-drawer" class="fixed top-0 left-0 h-full w-[300px] bg-white z-[70] -translate-x-full shadow-2xl flex flex-col">
+        <div class="p-6 bg-brand text-white">
+            <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl font-bold">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <button onclick="ui.toggleDrawer()" class="p-2 -mr-2 text-white/80 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <h3 class="font-bold text-lg" id="drawer-user-name">Welcome to mileo</h3>
+            <p class="text-xs text-white/80" id="drawer-user-email">Login to track your orders</p>
+            <button onclick="router.navigate('/login'); ui.toggleDrawer()" id="drawer-login-btn" class="mt-4 w-full bg-white text-brand py-2 rounded-lg font-bold text-sm shadow-sm active:scale-95 transition">
+                Login / Sign Up
+            </button>
+            <button onclick="auth.logout(); ui.toggleDrawer()" id="drawer-logout-btn" class="hidden mt-4 w-full bg-red-500 text-white py-2 rounded-lg font-bold text-sm shadow-sm active:scale-95 transition">
+                Logout
+            </button>
+        </div>
+        <!-- Drawer Menu Items -->
+        <div class="flex-1 overflow-y-auto py-4">
+             <div class="px-4 mb-4">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-2">Account</p>
+                <ul class="space-y-1">
+                    <li class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-xl cursor-pointer transition">
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-box text-gray-500 w-5"></i><span onclick="router.navigate('/profile'); ui.toggleDrawer();" class="text-sm font-medium">My Orders</span></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header id="main-header" class="bg-white shadow-sm sticky top-0 z-50 transition-transform duration-300">
+        <!-- TOP ROW -->
+        <div class="max-w-[1600px] mx-auto px-4 lg:px-6 h-[70px] lg:h-[80px] flex items-center justify-between gap-4">
+            
+            <!-- 1. LOGO -->
+            <a href="#" onclick="router.navigate('/'); return false;" class="shrink-0 text-xl lg:text-2xl font-bold tracking-tighter text-brand-dark">
+                mileo<span class="text-brand-yellow">.</span>
+            </a>
+
+            <!-- 2. SEARCH BAR (Visible on Mobile now) -->
+            <div class="flex-1 max-w-[800px] relative mx-2 lg:mx-8" id="search-container">
+                <div class="relative h-[40px] lg:h-[50px]">
+                    <div class="absolute left-3 lg:left-4 top-1/2 -translate-y-1/2 pointer-events-none" id="search-icon-container">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 w-4 h-4 lg:w-5 lg:h-5"></i>
+                    </div>
+
+                    <input type="text" id="navbar-search"
+                        placeholder="Search..."
+                        class="w-full h-full bg-[#f7f7f7] rounded-md pl-10 lg:pl-12 pr-4 text-xs lg:text-[15px] outline-none placeholder:text-gray-400 text-gray-700 focus:ring-1 focus:ring-brand/30 transition">
+
+                    <!-- Search Dropdown -->
+                    <div id="search-dropdown" class="hidden absolute top-full mt-1 w-full bg-white shadow-xl border rounded-md z-50 overflow-hidden">
+                        <div id="search-results-list" class="max-h-[300px] overflow-y-auto custom-scrollbar">
+                            <!-- Results injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. RIGHT SIDE: CART -> LOCATION -> USER -->
+            <div class="flex items-center gap-3 lg:gap-8 shrink-0">
+                
+                <!-- CART -->
+                <a href="#" onclick="router.navigate('/cart'); return false;" class="flex items-center gap-1.5 text-gray-800 hover:text-brand transition-colors">
+                    <i class="fa-solid fa-cart-shopping w-5 h-5"></i>
+                    <span class="text-[15px] font-medium hidden md:inline">Cart</span>
+                </a>
+
+                <!-- LOCATION (Hidden on small mobile) -->
+                <div class="relative hidden sm:block" id="location-container">
+                    <button id="location-btn" class="flex items-center gap-1.5 text-gray-800 hover:text-brand transition-colors">
+                        <i class="fa-solid fa-location-dot w-5 h-5"></i>
+                        <span id="current-location" class="text-[15px] font-medium hidden sm:inline">Gurgaon</span>
+                        <i id="location-arrow" class="fa-solid fa-chevron-down w-3 h-3 transition-transform"></i>
+                    </button>
+
+                    <!-- Location Dropdown -->
+                    <div id="location-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-white shadow-lg border rounded-lg z-50 py-1 max-h-[300px] overflow-y-auto custom-scrollbar">
+                        <!-- Cities injected by JS -->
+                    </div>
+                </div>
+
+                <!-- USER PROFILE -->
+                <div class="relative" id="user-menu-container">
+                    <!-- Injected by JS based on auth state -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Desktop Nav (Updated Items & Spacing) -->
+   <nav id="desktop-nav" class="bg-white border-b border-gray-200 border-t">
+    <div class="max-w-[1600px] mx-auto px-4 h-auto lg:h-[50px] flex items-center">
+        
+        <!-- Responsive Nav Container -->
+        <div
+            id="desktop-nav-items"
+            class="
+                flex gap-6
+                overflow-x-auto lg:overflow-visible
+                whitespace-nowrap
+                scrollbar-hide
+                py-2 lg:py-0
+            "
+        ></div>
+
+    </div>
+</nav>
+
+    <!-- =======================
+          MAIN APP CONTENT (ROUTER VIEW)
+    ======================== -->
+    <main id="app-root" class="flex-grow pb-16 relative w-full min-h-[60vh]">
+        <!-- Content injected by Router -->
+    </main>
+
+    <!-- FOOTER (New) -->
+    <footer id="main-footer" class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-green-500 hidden">
+        <!-- Content injected by JS -->
+    </footer>
+
+    <!-- Mobile Bottom Nav (Hidden on Auth Pages) -->
+    <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 lg:hidden z-50 shadow-[0_-4px_10px_rgba(0,0,0,0.03)] pb-safe transition-transform duration-300">
+        <div class="flex items-center justify-around h-16">
+            <button onclick="router.navigate('/')" class="tab-item flex flex-col items-center justify-center w-full h-full text-brand">
+                <i class="fa-solid fa-house text-lg mb-1"></i>
+                <span class="text-[10px] font-bold">Home</span>
+            </button>
+            <button onclick="router.navigate('/buy')" class="tab-item flex flex-col items-center justify-center w-full h-full text-gray-400">
+                <i class="fa-solid fa-bag-shopping text-lg mb-1"></i>
+                <span class="text-[10px] font-medium">Buy</span>
+            </button>
+            <div class="relative -top-5">
+                <button onclick="router.navigate('/quote')" class="flex flex-col items-center justify-center w-14 h-14 bg-brand text-white rounded-full shadow-lg border-4 border-white active:scale-90 transition">
+                    <i class="fa-solid fa-indian-rupee-sign text-xl"></i>
+                </button>
+                <span class="absolute left-1/2 -translate-x-1/2 bottom-[-1.5rem] text-[10px] font-bold text-brand">Sell</span>
+            </div>
+            <button onclick="router.navigate('/repair')" class="tab-item flex flex-col items-center justify-center w-full h-full text-gray-400">
+                <i class="fa-solid fa-screwdriver-wrench text-lg mb-1"></i>
+                <span class="text-[10px] font-medium">Repair</span>
+            </button>
+            <button onclick="router.navigate('/profile')" class="tab-item flex flex-col items-center justify-center w-full h-full text-gray-400">
+                <i class="fa-solid fa-user text-lg mb-1"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =======================
+          JAVASCRIPT LOGIC
+    ======================== -->
+    <script>
+        // --- CONSTANTS & CONFIG ---
+        const API_BASE = "https://mileo.in/api";
+        const POPULAR_CITIES = ["Gurgaon", "New Delhi", "Mumbai", "Bangalore", "Chennai", "Hyderabad", "Pune", "Kolkata", "Ahmedabad"];
+        
+        const PRICE_RANGES = [
+            { label: "₹1 – ₹5,000", min: 1, max: 5000 },
+            { label: "₹5,000 – ₹10,000", min: 5000, max: 10000 },
+            { label: "₹10,000 – ₹15,000", min: 10000, max: 15000 },
+            { label: "₹15,000 – ₹20,000", min: 15000, max: 20000 },
+            { label: "₹20,000 – ₹30,000", min: 20000, max: 30000 },
+            { label: "₹30,000 – ₹40,000", min: 30000, max: 40000 },
+            { label: "₹40,000+", min: 40000, max: null },
+        ];
+
+        const POPULAR_BRANDS = [
+          { name: "Apple", color: "text-gray-900", searchKeyword: "iPhone" },
+          { name: "Xiaomi", color: "text-orange-500" },
+          { name: "Samsung", color: "text-blue-600" },
+          { name: "Vivo", color: "text-blue-400" },
+          { name: "OnePlus", color: "text-red-500" },
+          { name: "OPPO", color: "text-green-600" },
+          { name: "Realme", color: "text-yellow-500" },
+          { name: "Motorola", color: "text-blue-800" },
+          { name: "Lenovo", color: "text-red-600" },
+          { name: "Nokia", color: "text-blue-700" },
+          { name: "Honor", color: "text-purple-500" },
+          { name: "Google", color: "text-blue-500" },
+          { name: "POCO", color: "text-yellow-400" },
+          { name: "Infinix", color: "text-green-500" },
+          { name: "Tecno", color: "text-blue-400" },
+          { name: "iQOO", color: "text-yellow-600" },
+          { name: "Nothing", color: "text-black" },
+        ];
+
+       const QUESTION_SECTIONS = [
+          {
+            id: "core",
+            title: "Core Functionality",
+            subtitle: "Please answer these basic questions.",
+            questions: [
+              { id: "call_issue", title: "Are you able to make and receive calls?", description: "Check your device for cellular network connectivity issues.", type: "yesNoIssue" },
+              { id: "touch_issue", title: "Is your device's touch screen working properly?", description: "Check the touch screen functionality of your phone.", type: "yesNoIssue" },
+              { id: "screen_not_original", title: "Is your phone's screen original?", description: "Pick 'Yes' if screen was never changed or changed by Authorized Center.", type: "yesNoIssue" },
+            ]
+          },
+
+          // ✅ NEW SECTION (ADDED HERE)
+          {
+            id: "warranty",
+            title: "Warranty & Bill",
+            subtitle: "Answer these to get the best possible price.",
+            questions: [
+              {
+                id: "warranty_expired",
+                title: "Is your device under manufacturer warranty?",
+                description: "You can get a better price if the device is under warranty.",
+                type: "yesNoIssue"
+              },
+              {
+                id: "no_gst_bill",
+                title: "Do you have GST valid bill with the same IMEI?",
+                description: "Make sure your bill contains the device IMEI number.",
+                type: "yesNoIssue"
+              }
+            ]
+          },
+
+          {
+            id: "physical",
+            title: "Physical Condition",
+            subtitle: "Select any physical defects present on your device.",
+            questions: [
+              { id: "screen_broken", label: "Broken Screen", title: "Broken Screen", type: "multiIssue" },
+              { id: "dead_pixels", label: "Dead Pixels", title: "Dead Pixels / Spots", type: "multiIssue" },
+              { id: "body_dent", label: "Dented Body", title: "Dented / Scratched Body", type: "multiIssue" },
+              { id: "back_panel_broken", label: "Broken Back Glass", title: "Broken Back Panel", type: "multiIssue" },
+            ]
+          },
+
+          {
+            id: "functional",
+            title: "Functional Issues",
+            subtitle: "Select the components that are NOT working.",
+            questions: [
+              { id: "front_camera_issue", label: "Front Camera", title: "Front Camera", type: "multiIssue" },
+              { id: "back_camera_issue", label: "Back Camera", title: "Back Camera", type: "multiIssue" },
+              { id: "volume_button_issue", label: "Volume Button", title: "Volume Button", type: "multiIssue" },
+              { id: "fingerprint_issue", label: "Fingerprint", title: "Fingerprint Sensor", type: "multiIssue" },
+              { id: "wifi_issue", label: "WiFi / GPS", title: "WiFi or GPS", type: "multiIssue" },
+              { id: "speaker_issue", label: "Speaker", title: "Speaker / Earpiece", type: "multiIssue" },
+              { id: "power_button_issue", label: "Power Button", title: "Power Button", type: "multiIssue" },
+              { id: "charging_port_issue", label: "Charging Port", title: "Charging Port", type: "multiIssue" },
+              { id: "mic_issue", label: "Microphone", title: "Microphone", type: "multiIssue" },
+              { id: "bluetooth_issue", label: "Bluetooth", title: "Bluetooth", type: "multiIssue" },
+              { id: "vibrator_issue", label: "Vibrator", title: "Vibration Motor", type: "multiIssue" },
+              { id: "proximity_issue", label: "Proximity Sensor", title: "Proximity Sensor", type: "multiIssue" },
+              { id: "faceid_issue", label: "Face ID", title: "Face ID / Face Unlock", type: "multiIssue" },
+              { id: "battery_below_80", label: "Battery Issue", title: "Battery Health < 80%", type: "multiIssue" },
+            ]
+          },
+
+          {
+            id: "accessories",
+            title: "Accessories",
+            subtitle: "Do you have the following original accessories?",
+            questions: [
+              { id: "no_charger", title: "Original Charger", description: "Select 'No' if you do NOT have the original charger.", type: "yesNoIssue" },
+              { id: "no_box", title: "Original Box", description: "Select 'No' if you do NOT have the original box.", type: "yesNoIssue" },
+            ]
+          },
+        ];
+
+        // --- STATE MANAGEMENT ---
+        const state = {
+            user: JSON.parse(localStorage.getItem('user')) || null,
+            token: localStorage.getItem('token') || null,
+            location: localStorage.getItem('user_location') || "Gurgaon",
+            banners: [],
+            featuredPhones: [],
+            searchResults: [],
+            isSearching: false,
+            loadingProducts: false,
+            bannerSlide: 0,
+            slideInterval: null,
+            sell: { step: 1, questionStep: 0, searchTerm: "", searchResults: [], uniqueModels: [], availableVariants: [], selectedModelName: "", selectedDevice: null, answers: {}, mobileAge: null, quote: null, loading: false, submissionLoading: false, customerDetails: { customer_name: "", customer_phone: "", customer_address: "" }, searchDebounce: null },
+            buy: { products: [], filteredProducts: [], loading: true, filters: { brand: "", model: "", ram: "", storage: "", priceRange: null } },
+            productDetail: { product: null, activeImage: null, loading: true, addingToCart: false, inCart: false, showCheckout: false, processing: false, paymentMethod: "ONLINE", formData: { name: "", phone: "", address: "" } },
+            repair: { step: 1, loading: false, successId: null, formData: { brand: "", model: "", variant: "", issues: [], custom_issue: "", preferred_date: "", time_slot: "10:00 AM - 12:00 PM", customer_name: "", customer_phone: "", address: "" } },
+            profile: { loading: true, user: null, orders: [], activeTab: "buy", showEditProfile: false, editFormData: { name: "", phone: "", address: "" } },
+            orderDetails: { details: null, loading: true },
+            cart: { 
+                items: [], 
+                total: 0, 
+                loading: true,
+                checkout: { 
+                    formData: { name: "", phone: "", address: "" }, 
+                    paymentMethod: "COD", 
+                    processing: false 
+                } 
+            }
+        };
+
+        // --- API HELPERS ---
+        const api = {
+            async request(endpoint, method, body, token = null) {
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+                if (method !== 'GET' && !body) headers['Content-Type'] = undefined;
+                if (method === 'POST' && body instanceof FormData) delete headers['Content-Type'];
+                
+                try {
+                    const res = await fetch(`${API_BASE}${endpoint}`, { method, headers, body: (body instanceof FormData) ? body : (body ? JSON.stringify(body) : undefined) });
+                    if (!res.ok) { const errorData = await res.json().catch(() => ({})); throw { status: res.status, message: errorData.message || res.statusText }; }
+                    return await res.json();
+                } catch (error) { console.error(`API Error ${endpoint}:`, error); throw error; }
+            },
+            async post(endpoint, body) { return this.request(endpoint, 'POST', body); },
+            async get(endpoint) { return this.request(endpoint, 'GET'); },
+            async searchProducts(query) { return this.request(`/products/search?query=${encodeURIComponent(query)}`, 'GET'); },
+            async searchDevices(query) { return this.request(`/sell/search?query=${encodeURIComponent(query)}`, 'GET'); },
+            async getQuote(payload) { return this.request('/calculate-quote', 'POST', payload); },
+            async submitSellRequest(payload, token) { return this.request('/sell-request', 'POST', payload, token); },
+            async getProducts() { return this.request('/products', 'GET'); },
+            async getProduct(id) { return this.request(`/products/${id}`, 'GET'); },
+            async addToCart(userId, productId) { return this.request('/cart/add', 'POST', { user_id: userId, product_id: productId }); },
+            async getCart(userId) { return this.request(`/cart/${userId}`, 'GET'); },
+            async removeCartItem(cartId) { return this.request(`/cart/${cartId}`, 'DELETE'); },
+            async placeOrder(token, data) { return this.request('/place-order', 'POST', data, token); },
+            async placeOrderOnline(token, data) { return this.request('/place-order-online', 'POST', data, token); },
+            async me(token) { return this.request('/me', 'GET', null, token); },
+            async updateProfile(formData, token) {
+                return this.request('/update-profile', 'POST', formData, token);
+            },
+
+            async getMyHistory(token) { return this.request('/my-history', 'GET', null, token); },
+            async bookRepair(data, token) { return this.request('/book-repair', 'POST', data, token); },
+            async getOrderDetails(type, id, token) { return this.request(`/order-details/${type}/${id}`, 'GET', null, token); }
+        };
+
+        // --- FOOTER CONTROLLER ---
+        const footerController = {
+            openFaq: null,
+            init() {
+                this.render();
+            },
+            toggleFaq(index) {
+                this.openFaq = this.openFaq === index ? null : index;
+                this.render();
+            },
+            render() {
+                const footer = document.getElementById('main-footer');
+                if(!footer) return;
+                footer.classList.remove('hidden'); // Ensure visible
+                
+                const faqs = [
+                    { q: "How do I sell my old phone on mileo?", a: "Simply search for your device model, answer a few questions about its condition, and get an instant price quote. If you like the price, book a free doorstep pickup." },
+                    { q: "Is the pickup really free?", a: "Yes! Our technician will visit your location to inspect the device and pick it up at no extra cost to you." },
+                    { q: "When do I get paid?", a: "You get paid instantly at the time of pickup via UPI, Cash, or Bank Transfer as soon as our executive verifies the device condition." },
+                    { q: "Are the refurbished phones reliable?", a: "Absolutely. Every refurbished phone undergoes a 32-point quality check and comes with a 6-month warranty for your peace of mind." },
+                ];
+
+                const year = new Date().getFullYear();
+
+                footer.innerHTML = `
+                  <div class="max-w-7xl mx-auto px-6">
+                    <!-- TOP SECTION -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-16 border-b border-gray-800 pb-12">
+                      <div class="space-y-4">
+                        <h2 class="text-3xl font-extrabold">mileo<span class="text-green-500">.</span></h2>
+                        <p class="text-gray-400 text-sm leading-relaxed">India's most trusted platform to sell old phones, buy refurbished gadgets, and get instant repairs at your doorstep.</p>
+                        <div class="flex gap-4 pt-2">
+                            <i class="fa-brands fa-facebook text-xl cursor-pointer hover:text-green-500"></i>
+                            <i class="fa-brands fa-twitter text-xl cursor-pointer hover:text-green-500"></i>
+                            <i class="fa-brands fa-instagram text-xl cursor-pointer hover:text-green-500"></i>
+                            <i class="fa-brands fa-linkedin text-xl cursor-pointer hover:text-green-500"></i>
+                        </div>
+                      </div>
+                      <div>
+                        <h3 class="text-xs uppercase tracking-wider font-bold mb-6">Services</h3>
+                        <ul class="space-y-3 text-gray-400 text-sm">
+                          <li class="hover:text-white cursor-pointer" onclick="router.navigate('/quote')">Sell Mobile Phone</li>
+                          <li class="hover:text-white cursor-pointer" onclick="router.navigate('/buy')">Buy Refurbished</li>
+                          <li class="hover:text-white cursor-pointer" onclick="router.navigate('/repair')">Mobile Repair</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 class="text-xs uppercase tracking-wider font-bold mb-6">Company</h3>
+                        <ul class="space-y-3 text-gray-400 text-sm">
+                          <li class="hover:text-white cursor-pointer">About Us</li>
+                          <li class="hover:text-white cursor-pointer">Careers</li>
+                          <li class="hover:text-white cursor-pointer">Privacy Policy</li>
+                          <li class="hover:text-white cursor-pointer">Terms of Service</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 class="text-xs uppercase tracking-wider font-bold mb-6">Contact Us</h3>
+                        <ul class="space-y-4 text-gray-400 text-sm">
+                          <li class="flex items-center gap-3"><i class="fa-solid fa-envelope"></i> support@mileo.in</li>
+                          <li class="flex items-center gap-3"><i class="fa-solid fa-phone"></i> +91 8424 000 321</li>
+                          <p>
+                        
+                        </ul>
+                      </div>
+                    </div>
+
+                    <!-- FAQ SECTION -->
+                    <div class="max-w-3xl mx-auto mb-16">
+                      <div class="text-center mb-10">
+                        <h3 class="text-3xl font-bold">Frequently Asked Questions</h3>
+                        <p class="text-gray-500">Got questions? We've got answers.</p>
+                      </div>
+                      <div class="space-y-4">
+                        ${faqs.map((faq, index) => `
+                          <div class="bg-gray-800 rounded-2xl border transition-all ${this.openFaq === index ? 'border-green-500 shadow-lg shadow-green-900/20' : 'border-gray-700'}">
+                            <button onclick="footerController.toggleFaq(${index})" class="w-full flex justify-between items-center p-6 text-left">
+                              <span class="font-semibold text-lg ${this.openFaq === index ? 'text-green-400' : 'text-gray-200'}">${faq.q}</span>
+                              <div class="p-2 rounded-full bg-gray-700"><i class="fa-solid ${this.openFaq === index ? 'fa-minus' : 'fa-plus'}"></i></div>
+                            </button>
+                            ${this.openFaq === index ? `<p class="px-6 pb-6 pt-4 border-t border-gray-700/50 text-gray-400 animate-fade-in">${faq.a}</p>` : ''}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <!-- COPYRIGHT -->
+                    <div class="text-center border-t border-gray-800 pt-8 text-gray-500 text-sm">
+                      <p>© ${year} mileo. All rights reserved.</p>
+                    </div>
+                  </div>
+                `;
+            }
+        };
+
+        // --- CART CONTROLLER ---
+        const cartController = {
+            async init() {
+                if (!state.user) { router.navigate('/login'); return; }
+                state.cart.loading = true;
+                this.render();
+                try {
+                    const data = await api.getCart(state.user.id);
+                    state.cart.items = Array.isArray(data) ? data : [];
+                    this.calculateTotal();
+                } catch(e) { console.error(e); }
+                finally { state.cart.loading = false; this.render(); }
+            },
+            calculateTotal() {
+                state.cart.total = state.cart.items.reduce((acc, item) => acc + Number(item.price), 0);
+            },
+            async removeItem(cartId) {
+                const original = [...state.cart.items];
+                state.cart.items = state.cart.items.filter(i => i.cart_id !== cartId);
+                this.calculateTotal();
+                this.render();
+                try {
+                    await api.removeCartItem(cartId);
+                } catch(e) {
+                    state.cart.items = original;
+                    this.calculateTotal();
+                    this.render();
+                    alert("Failed to remove item.");
+                }
+            },
+            getImageUrl(path) {
+                if (!path) return "https://placehold.co/100";
+                return path.startsWith("http") ? path : `https://mileo.in/storage/${path}`;
+            },
+            render() {
+                const root = document.getElementById('app-root');
+                const { items, total, loading } = state.cart;
+
+                if (loading) {
+                    root.innerHTML = `<div class="min-h-screen flex items-center justify-center"><i class="fa-solid fa-spinner animate-spin text-4xl text-gray-400"></i></div>`;
+                    return;
+                }
+
+                root.innerHTML = `
+                    <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6">
+                        <div class="max-w-6xl mx-auto">
+                            <h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center gap-3">
+                                <i class="fa-solid fa-bag-shopping"></i> My Cart
+                            </h1>
+
+                            ${items.length === 0 ? `
+                                <div class="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100">
+                                    <i class="fa-solid fa-cart-shopping text-6xl text-gray-300 mb-4"></i>
+                                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Your cart is empty</h2>
+                                    <p class="text-gray-500 mb-8">Looks like you haven't added anything yet.</p>
+                                    <button onclick="router.navigate('/buy')" class="bg-teal-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-teal-700 transition">Start Shopping</button>
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                    <div class="lg:col-span-2 space-y-4">
+                                        ${items.map(item => `
+                                            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4 items-center transition hover:shadow-md group">
+                                                <div onclick="router.navigate('/product/${item.id}')" class="flex-1 flex gap-4 items-center cursor-pointer">
+                                                    <div class="w-24 h-24 bg-gray-50 rounded-lg flex-shrink-0 flex items-center justify-center p-2 group-hover:bg-gray-100 transition">
+                                                        <img src="${this.getImageUrl(item.image_url || item.image)}" class="max-h-full max-w-full object-contain mix-blend-multiply">
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h3 class="font-bold text-lg text-gray-900 group-hover:text-teal-600 transition">${item.brand} ${item.model_name}</h3>
+                                                        <div class="text-sm text-gray-500 flex gap-2 mt-1">
+                                                            <span class="bg-gray-100 px-2 py-0.5 rounded text-xs font-medium">${item.ram || "4GB"} RAM</span>
+                                                            <span class="bg-gray-100 px-2 py-0.5 rounded text-xs font-medium">${item.storage || "64GB"}</span>
+                                                        </div>
+                                                        <p class="text-green-600 font-bold text-xl mt-2">₹${parseInt(item.price).toLocaleString()}</p>
+                                                    </div>
+                                                </div>
+                                                <button onclick="cartController.removeItem(${item.cart_id})" class="p-3 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition z-10" title="Remove Item">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="h-fit">
+                                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-24">
+                                            <h3 class="font-bold text-lg mb-6 text-gray-800">Order Summary</h3>
+                                            <div class="space-y-3 mb-6 border-b pb-6 border-dashed">
+                                                <div class="flex justify-between text-gray-600"><span>Subtotal (${items.length} items)</span><span>₹${total.toLocaleString()}</span></div>
+                                                <div class="flex justify-between text-green-600 font-medium"><span>Delivery Charges</span><span>FREE</span></div>
+                                            </div>
+                                            <div class="flex justify-between items-center mb-8">
+                                                <span class="font-bold text-xl text-gray-900">Total Amount</span>
+                                                <span class="font-extrabold text-2xl text-green-700">₹${total.toLocaleString()}</span>
+                                            </div>
+                                            <button onclick="router.navigate('/cart/checkout')" class="w-full bg-black text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-gray-800 transition shadow-lg group">
+                                                Proceed to Checkout <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                                            </button>
+                                            <div class="mt-6 flex items-center justify-center gap-2 text-xs text-gray-400">
+                                                <span class="w-2 h-2 bg-green-500 rounded-full"></span> Safe & Secure Payments
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>        
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+            initCheckout() {
+                if (state.cart.items.length === 0) {
+                    router.navigate('/cart');
+                    return;
+                }
+                if (state.user && !state.cart.checkout.formData.name) {
+                     state.cart.checkout.formData = {
+                         name: state.user.name || "",
+                         phone: state.user.phone || "",
+                         address: state.user.address || ""
+                     };
+                }
+                this.renderCheckout();
+            },
+            updateCheckoutForm(key, value) {
+                state.cart.checkout.formData[key] = value;
+            },
+            setCheckoutPayment(method) {
+                state.cart.checkout.paymentMethod = method;
+                this.renderCheckout();
+            },
+            async submitCheckout() {
+                const { formData, paymentMethod } = state.cart.checkout;
+                
+                if (!formData.name || !formData.phone || !formData.address) {
+                    alert("Please fill in all shipping details");
+                    return;
+                }
+
+                state.cart.checkout.processing = true;
+                this.renderCheckout();
+
+                try {
+                    // Loop through all items and place orders sequentially
+                    for (const item of state.cart.items) {
+                        const payload = {
+                            product_id: item.id, // Using item.id not item.cart_id for product reference
+                            amount: item.price,
+                            customer_name: formData.name,
+                            customer_phone: formData.phone,
+                            customer_address: formData.address
+                        };
+
+                        if (paymentMethod === 'COD') {
+                            await api.placeOrder(state.token, payload);
+                        } else {
+                            // Note: Online payment flow usually requires one transaction for multiple items.
+                            // Given the existing backend constraint (one product per order), we simulate individual orders.
+                            // For a real app, backend needs a bulk order endpoint.
+                            await api.placeOrderOnline(state.token, payload);
+                        }
+                        
+                        // Clean up cart item on server
+                        await api.removeCartItem(item.cart_id);
+                    }
+
+                    alert(`✅ Order(s) placed successfully!`);
+                    
+                    // Reset cart locally
+                    state.cart.items = [];
+                    state.cart.total = 0;
+                    state.cart.checkout.processing = false;
+                    
+                    router.navigate('/profile');
+                } catch (err) {
+                    alert(err.message || "Order failed");
+                    state.cart.checkout.processing = false;
+                    this.renderCheckout();
+                }
+            },
+            renderCheckout() {
+                const root = document.getElementById('app-root');
+                const { total, checkout } = state.cart;
+                const { formData, paymentMethod, processing } = checkout;
+
+                root.innerHTML = `
+                    <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6">
+                        <div class="max-w-4xl mx-auto">
+                            <button onclick="router.navigate('/cart')" class="mb-6 flex items-center gap-2 text-gray-500 hover:text-black font-medium transition">
+                                <i class="fa-solid fa-arrow-left"></i> Back to Cart
+                            </button>
+                            
+                            <h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center gap-3">
+                                <i class="fa-solid fa-lock"></i> Checkout
+                            </h1>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <!-- Form Section -->
+                                <div class="space-y-6">
+                                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                                        <h3 class="font-bold text-lg mb-4 text-gray-800">Shipping Details</h3>
+                                        <div class="space-y-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                                <input type="text" class="w-full p-3 border rounded-lg outline-none focus:border-brand-green transition" 
+                                                    placeholder="John Doe" value="${formData.name}" oninput="cartController.updateCheckoutForm('name', this.value)">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                                <input type="tel" class="w-full p-3 border rounded-lg outline-none focus:border-brand-green transition" 
+                                                    placeholder="9876543210" value="${formData.phone}" oninput="cartController.updateCheckoutForm('phone', this.value)">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Delivery Address</label>
+                                                <textarea class="w-full p-3 border rounded-lg outline-none focus:border-brand-green transition h-24 resize-none" 
+                                                    placeholder="House No, Street, City, Pincode" oninput="cartController.updateCheckoutForm('address', this.value)">${formData.address}</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                                        <h3 class="font-bold text-lg mb-4 text-gray-800">Payment Method</h3>
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <button onclick="cartController.setCheckoutPayment('ONLINE')" 
+                                                class="p-4 border rounded-xl font-medium flex flex-col items-center justify-center gap-2 transition ${paymentMethod === 'ONLINE' ? 'border-brand-green bg-green-50 text-brand-green ring-1 ring-brand-green' : 'bg-white hover:bg-gray-50'}">
+                                                <i class="fa-solid fa-credit-card text-2xl"></i> 
+                                                <span>Online Payment</span>
+                                            </button>
+                                            <button onclick="cartController.setCheckoutPayment('COD')" 
+                                                class="p-4 border rounded-xl font-medium flex flex-col items-center justify-center gap-2 transition ${paymentMethod === 'COD' ? 'border-brand-green bg-green-50 text-brand-green ring-1 ring-brand-green' : 'bg-white hover:bg-gray-50'}">
+                                                <i class="fa-solid fa-truck text-2xl"></i> 
+                                                <span>Cash on Delivery</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Summary Section -->
+                                <div>
+                                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 sticky top-24">
+                                        <h3 class="font-bold text-lg mb-6 text-gray-800">Order Total</h3>
+                                        
+                                        <div class="space-y-3 mb-6 border-b pb-6 border-dashed">
+                                            <div class="flex justify-between text-gray-600">
+                                                <span>Cart Total</span>
+                                                <span>₹${total.toLocaleString()}</span>
+                                            </div>
+                                            <div class="flex justify-between text-green-600 font-medium">
+                                                <span>Shipping</span>
+                                                <span>FREE</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex justify-between items-center mb-8">
+                                            <span class="font-bold text-xl text-gray-900">Payable Amount</span>
+                                            <span class="font-extrabold text-3xl text-green-700">₹${total.toLocaleString()}</span>
+                                        </div>
+                                        
+                                        <button onclick="cartController.submitCheckout()" ${processing ? 'disabled' : ''} 
+                                            class="w-full bg-black text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-gray-800 transition shadow-lg disabled:opacity-70 disabled:cursor-not-allowed">
+                                            ${processing ? '<i class="fa-solid fa-spinner animate-spin"></i> Processing...' : 'Place Order <i class="fa-solid fa-check"></i>'}
+                                        </button>
+                                        
+                                        <p class="text-xs text-gray-400 text-center mt-4">
+                                            By placing this order, you agree to our Terms of Service and Privacy Policy.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // --- PROFILE CONTROLLER ---
+        const profileController = {
+            async init() {
+                state.profile.loading = true;
+                this.render();
+
+                try {
+                    const token = state.token;
+                    // REMOVED REDIRECT: if (!token) { ... } to allow rendering the "Login Required" view
+                    if (!token) {
+                        state.profile.loading = false;
+                        this.render();
+                        return;
+                    }
+
+                    const userData = await api.me(token);
+                    const orderData = await api.getMyHistory(token);
+
+                    state.profile.user = userData;
+
+                    if (orderData && typeof orderData === 'object') {
+                        const buyData = orderData.buy || orderData.purchases || [];
+                        const sellData = orderData.sell || orderData.sales || [];
+                        const repairData = orderData.repair || orderData.repairs || [];
+
+                        state.profile.orders = [
+                            ...buyData.map(o => ({ ...o, type: 'buy' })),
+                            ...sellData.map(o => ({ ...o, type: 'sell' })),
+                            ...repairData.map(o => ({ ...o, type: 'repair' })),
+                        ];
+                    } else {
+                        state.profile.orders = [];
+                    }
+                } catch (err) {
+                    console.error("Profile fetch error", err);
+                } finally {
+                    state.profile.loading = false;
+                    this.render();
+                }
+            },
+
+            setActiveTab(tab) {
+                state.profile.activeTab = tab;
+                this.render();
+            },
+
+            openEditProfile() {
+                state.profile.editFormData = {
+                    name: state.profile.user.name || "",
+                    phone: state.profile.user.phone || "",
+                    address: state.profile.user.address || ""
+                };
+                state.profile.showEditProfile = true;
+                this.render();
+            },
+
+            closeEditProfile() {
+                state.profile.showEditProfile = false;
+                this.render();
+            },
+
+            handleEditInput(key, value) {
+                state.profile.editFormData[key] = value;
+                
+            },
+
+            async saveProfile() {
+                const fd = new FormData();
+                fd.append("name", state.profile.editFormData.name);
+                fd.append("email", state.profile.user.email);
+                fd.append("phone", state.profile.editFormData.phone);
+                fd.append("address", state.profile.editFormData.address);
+                
+
+                try {
+                    const result = await api.updateProfile(fd, state.token);
+                    state.profile.user = result.user || result.data || result;
+                    state.user = state.profile.user;
+                    localStorage.setItem('user', JSON.stringify(state.user));
+                    state.profile.showEditProfile = false;
+                    alert("Profile updated successfully!");
+                } catch (err) {
+                    alert(err.message || "Save failed");
+                } finally {
+                    this.render();
+                }
+            },
+
+            async handleAvatarUpload(file) {
+                if (!file || !state.profile.user) return;
+                const fd = new FormData();
+                fd.append("avatar", file);
+                fd.append("name", state.profile.user.name);
+                fd.append("email", state.profile.user.email);
+                
+                try {
+                    const result = await api.updateProfile(fd, state.token);
+                    state.profile.user = result.user || result.data || result;
+                    state.user = state.profile.user;
+                    localStorage.setItem('user', JSON.stringify(state.user));
+                } catch (err) {
+                    alert("Upload failed");
+                } finally {
+                    this.render();
+                }
+            },
+
+            async removeAvatar() {
+                if (!confirm("Remove profile photo?")) return;
+                const fd = new FormData();
+                fd.append("name", state.profile.user.name);
+                fd.append("email", state.profile.user.email);
+                fd.append("remove_avatar", "true");
+                
+
+                try {
+                    const result = await api.updateProfile(fd, state.token);
+                    state.profile.user = result.user || result.data || result;
+                    state.user = state.profile.user;
+                    localStorage.setItem('user', JSON.stringify(state.user));
+                } catch (err) {
+                    alert("Remove failed");
+                } finally {
+                    this.render();
+                }
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const { loading, user, orders, activeTab, showEditProfile, editFormData } = state.profile;
+
+                if (loading) {
+                    root.innerHTML = `<div class="min-h-screen flex items-center justify-center font-bold animate-pulse text-emerald-600">Loading mileo Profile...</div>`;
+                    return;
+                }
+
+                // Check for user login status here and show login prompt
+                if (!user) {
+                    root.innerHTML = `
+                        <div class="min-h-screen flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-user-lock text-4xl text-gray-400"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">Login to your Profile</h2>
+                            <p class="text-gray-500 mb-8 max-w-xs mx-auto">Please login to manage your orders, sell requests, and repairs.</p>
+                            <button onclick="router.navigate('/login')" class="bg-brand text-white px-10 py-3 rounded-xl font-bold shadow-lg hover:bg-brand-dark transition transform hover:scale-105">
+                                Login / Sign Up
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const filteredOrders = orders.filter(o => o.type === activeTab);
+
+                root.innerHTML = `
+                    <div class="min-h-screen bg-gray-50 pb-20 relative">
+                        <div class="max-w-6xl mx-auto px-4 py-8">
+                            <div class="flex flex-col lg:flex-row gap-8">
+                                <!-- SIDEBAR -->
+                                <div class="w-full lg:w-1/3 space-y-6">
+                                    <div class="bg-black text-white rounded-[2rem] p-8 relative overflow-hidden flex flex-col items-center shadow-2xl">
+                                        <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+                                        <div class="relative z-10 mb-4 group">
+                                            <div class="w-24 h-24 rounded-full border-4 border-gray-800 bg-gray-900 overflow-hidden shadow-inner">
+                                                <img 
+                                    src="${user.avatar ? user.avatar : `https://ui-avatars.com/api/?name=${user.name}`}" 
+                                    onerror="this.src='https://ui-avatars.com/api/?name=${user.name}'"
+                                    class="w-full h-full object-cover"
+                                >
+
+                                            </div>
+                                            <label class="absolute bottom-0 right-0 bg-emerald-500 p-2 rounded-full cursor-pointer hover:scale-110 transition z-20 shadow-lg">
+                                                <i class="fa-solid fa-camera text-white"></i>
+                                                <input type="file" class="hidden" accept="image/*" onchange="profileController.handleAvatarUpload(this.files[0])">
+                                            </label>
+                                        </div>
+                                        <h2 class="text-xl font-bold tracking-tight">${user.name}</h2>
+                                        <p class="text-gray-400 text-sm mb-6">${user.email}</p>
+                                        <div class="flex gap-2 relative z-50">
+                                            <button onclick="profileController.openEditProfile()" class="bg-white/10 hover:bg-white/20 px-8 py-3 rounded-xl text-xs font-bold transition-all border border-white/5 active:scale-95">Edit Profile</button>
+                                            ${user.avatar ? `<button onclick="profileController.removeAvatar()" class="bg-rose-500/20 text-rose-300 p-3 rounded-xl hover:bg-rose-500/40 transition"><i class="fa-solid fa-trash"></i></button>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-2xl border p-2 shadow-sm">
+                                        <div class="flex items-center gap-4 px-6 py-4 text-emerald-600 bg-emerald-50 rounded-xl font-bold">
+                                            <i class="fa-solid fa-bag-shopping"></i> My History
+                                        </div>
+                                        <button onclick="auth.logout()" class="w-full flex items-center gap-4 px-6 py-4 text-rose-500 hover:bg-rose-50 transition rounded-xl mt-2">
+                                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- MAIN CONTENT -->
+                                <div class="w-full lg:w-2/3">
+                                    <div class="flex gap-2 mb-6 bg-white p-1.5 rounded-2xl border w-fit shadow-sm">
+                                        ${['buy', 'sell', 'repair'].map(tab => `
+                                            <button onclick="profileController.setActiveTab('${tab}')" class="px-8 py-2 rounded-xl text-[10px] font-black tracking-widest transition-all ${activeTab === tab ? 'bg-black text-white shadow-lg' : 'text-gray-400 hover:text-black'}">
+                                                ${tab.toUpperCase()}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                    <div class="space-y-4">
+                                        ${filteredOrders.length > 0 ? filteredOrders.map(order => `
+                                            <div class="bg-white p-6 rounded-2xl border flex items-center justify-between hover:shadow-md transition group">
+                                                <div class="flex items-center gap-4">
+                                                    <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center group-hover:bg-emerald-50 transition-colors">
+                                                        <i class="fa-solid ${order.type === 'repair' ? 'fa-screwdriver-wrench' : order.type === 'buy' ? 'fa-bag-shopping' : 'fa-mobile-screen'} text-gray-400"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="flex items-center gap-2">
+                                                            <span class="text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-tighter ${['paid', 'completed', 'delivered'].includes((order.status || '').toLowerCase()) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                                                ${order.status}
+                                                            </span>
+                                                            <span class="text-[9px] font-bold text-gray-300 uppercase">${new Date(order.created_at).toLocaleDateString()}</span>
+                                                        </div>
+                                                        <h3 class="font-bold text-gray-900 mt-1">${order.model || 'Device Order'}</h3>
+                                                        <p class="text-[10px] text-gray-400 font-mono uppercase tracking-tighter">${order.order_code || '#'}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="text-right">
+                                                    ${order.type !== 'repair' ? `<p class="text-lg font-black text-gray-900">₹${(order.price || 0).toLocaleString()}</p>` : ''}
+                                                    <button onclick="router.navigate('/order-details/${order.type}/${order.id}')" class="text-[10px] font-bold text-emerald-600 flex items-center gap-1 mt-1 ml-auto hover:underline">
+                                                        Details <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `).join('') : `
+                                            <div class="bg-white p-20 rounded-[2.5rem] border-2 border-dashed text-center text-gray-400 font-medium">
+                                                <div class="flex justify-center mb-4"><i class="fa-solid fa-circle-exclamation text-4xl text-gray-200"></i></div>
+                                                No ${activeTab} history found.
+                                            </div>
+                                        `}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${showEditProfile ? `
+                            <div class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-md p-4" onclick="profileController.closeEditProfile()">
+                                <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl relative flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+                                    <div class="p-8 pb-4 flex justify-between items-center border-b border-gray-50">
+                                        <div>
+                                            <h3 class="text-2xl font-black text-gray-900 tracking-tight">Edit Profile</h3>
+                                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">Update Pickup Info</p>
+                                        </div>
+                                        <button onclick="profileController.closeEditProfile()" class="p-3 bg-gray-50 rounded-full hover:bg-gray-100 transition-all"><i class="fa-solid fa-xmark text-gray-400"></i></button>
+                                    </div>
+                                    <div class="p-8 pt-6 overflow-y-auto space-y-6">
+                                        <div>
+                                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Full Name</label>
+                                            <input class="w-full border-2 border-gray-100 rounded-2xl p-4 mt-1 bg-gray-50 text-black outline-none focus:border-emerald-500" value="${editFormData.name}" oninput="profileController.handleEditInput('name', this.value)">
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div class="opacity-60">
+                                                <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Email (Fixed)</label>
+                                                <input class="w-full border-2 border-gray-100 rounded-2xl p-4 mt-1 bg-gray-100 text-black cursor-not-allowed" value="${user.email}" disabled>
+                                            </div>
+                                            <div>
+                                                <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Phone</label>
+                                                <input class="w-full border-2 border-gray-100 rounded-2xl p-4 mt-1 bg-gray-50 text-black outline-none focus:border-emerald-500" value="${editFormData.phone}" oninput="profileController.handleEditInput('phone', this.value)">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Pickup Address</label>
+                                            <textarea class="w-full border-2 border-gray-100 rounded-2xl p-4 mt-1 bg-gray-50 text-black outline-none focus:border-emerald-500" rows="3" oninput="profileController.handleEditInput('address', this.value)">${editFormData.address}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="p-8 pt-4 border-t border-gray-50 bg-gray-50/50 rounded-b-[2.5rem]">
+                                        <button onclick="profileController.saveProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-5 rounded-2xl font-black shadow-lg shadow-emerald-200/50 flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-circle-check"></i> Save Changes
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        };
+
+        // --- ORDER DETAILS CONTROLLER ---
+        const orderDetailsController = {
+            async init(type, id) {
+                state.orderDetails.loading = true;
+                this.render();
+                try {
+                    const token = state.token;
+                    const res = await api.getOrderDetails(type, id, token);
+                    state.orderDetails.details = res;
+                } catch (err) { console.error(err); state.orderDetails.details = null; } 
+                finally { state.orderDetails.loading = false; this.render(type); }
+            },
+            render(type) {
+                const root = document.getElementById('app-root');
+                const { loading, details } = state.orderDetails;
+
+                if (loading) { root.innerHTML = `<div class="h-screen flex items-center justify-center font-bold text-emerald-600">Loading Order Data...</div>`; return; }
+                if (!details) { root.innerHTML = `<div class="p-20 text-center font-bold">Details not found.</div>`; return; }
+
+                let contentHtml = '';
+                const dateSection = `<div class="flex items-center gap-4"><div class="p-3 bg-gray-50 rounded-2xl"><i class="fa-regular fa-calendar text-gray-400"></i></div><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Created On</p><p class="font-bold text-gray-900">${details.date}</p></div></div>`;
+
+                if (type === 'buy') {
+                    contentHtml = `${dateSection}<div class="flex items-center gap-4"><i class="fa-solid fa-location-dot text-gray-400 text-xl"></i><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Delivery Address</p><p class="font-bold text-gray-900">${details.delivery_address}</p></div></div><div class="flex items-center gap-4"><i class="fa-regular fa-credit-card text-gray-400 text-xl"></i><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Payment Mode</p><p class="font-bold text-gray-900">${details.payment_mode}</p></div></div>`;
+                } else if (type === 'sell') {
+                    contentHtml = `${dateSection}<div class="flex items-center gap-4"><i class="fa-solid fa-location-dot text-gray-400 text-xl"></i><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Pickup Address</p><p class="font-bold text-gray-900">${details.pickup_address}</p></div></div><div class="bg-emerald-50 p-6 rounded-[2rem] border border-emerald-100"><p class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Selling Price</p><p class="text-3xl font-black text-emerald-700">₹${details.selling_price.toLocaleString()}</p></div><div class="space-y-4"><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Device Report</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${details.report?.map(item => `<div class="flex items-center gap-2 p-3 bg-gray-50 rounded-xl text-xs font-bold text-gray-600 border border-gray-100"><i class="fa-solid fa-circle-check text-emerald-500"></i> ${item.replace(/_/g, ' ')}</div>`).join('')}</div></div>`;
+                } else if (type === 'repair') {
+                    contentHtml = `<div class="grid grid-cols-2 gap-8"><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Device Brand</p><p class="font-bold text-gray-900">${details.brand}</p></div><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Model</p><p class="font-bold text-gray-900">${details.model}</p></div></div><div class="flex items-center gap-4"><i class="fa-solid fa-location-dot text-gray-400 text-xl"></i><div><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Repair Address</p><p class="font-bold text-gray-900 leading-relaxed">${details.address}</p></div></div><div class="space-y-4"><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Issues Reported</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${details.issues?.map(issue => `<div class="flex items-center gap-2 p-3 bg-blue-50 rounded-xl text-xs font-bold text-blue-700"><i class="fa-solid fa-screwdriver-wrench text-blue-400"></i> ${issue.replace(/_/g, ' ')}</div>`).join('')}</div></div>`;
+                }
+
+                root.innerHTML = `<div class="min-h-screen bg-gray-50 pb-20 p-6 font-sans"><div class="max-w-3xl mx-auto"><button onclick="router.navigate('/profile')" class="flex items-center gap-2 mb-8 text-gray-500 hover:text-black font-bold"><i class="fa-solid fa-chevron-left"></i> Back to Profile</button><div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden"><div class="bg-black p-8 text-white flex justify-between items-center"><h1 class="text-xl font-black uppercase tracking-widest">${type === 'buy' ? 'Order Details' : type === 'sell' ? 'Sell Request' : 'Repair Request'}</h1><span class="bg-emerald-500 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase">${details.status}</span></div><div class="p-10 space-y-10">${contentHtml}<div class="pt-8 border-t border-gray-100 flex justify-center"><p class="text-[10px] text-gray-400 font-bold uppercase">ID: ${details.order_id || details.order_code || details.repair_code}</p></div></div></div></div></div>`;
+            }
+        };
+
+        // --- BUY CONTROLLER ---
+        const buyController = {
+            async init() {
+                state.buy.loading = true;
+                this.render();
+                
+                try {
+                    const data = await api.getProducts();
+                    if (Array.isArray(data)) {
+                        state.buy.products = data;
+                        state.buy.filteredProducts = data;
+                    }
+                } catch (err) {
+                    console.error("Failed to load products", err);
+                } finally {
+                    state.buy.loading = false;
+                    this.render();
+                }
+            },
+
+            applyFilters() {
+                const { brand, model, ram, storage, priceRange } = state.buy.filters;
+                let result = [...state.buy.products];
+
+                if (brand) result = result.filter(p => p.brand === brand);
+                if (model) result = result.filter(p => p.model_name === model);
+                if (ram) result = result.filter(p => p.ram === ram);
+                if (storage) result = result.filter(p => p.variant === storage);
+
+                if (priceRange) {
+                    result = result.filter(p => {
+                        const price = parseInt(p.price);
+                        return priceRange.max
+                            ? price >= priceRange.min && price <= priceRange.max
+                            : price >= priceRange.min;
+                    });
+                }
+
+                state.buy.filteredProducts = result;
+                this.render();
+            },
+
+            clearFilters() {
+                state.buy.filters = { brand: "", model: "", ram: "", storage: "", priceRange: null };
+                state.buy.filteredProducts = state.buy.products;
+                this.render();
+            },
+
+            updateFilter(key, value) {
+                state.buy.filters[key] = value;
+                if(key === 'brand') state.buy.filters.model = ""; // Reset model on brand change
+                this.render(); // Re-render to update dependent dropdowns
+            },
+            
+            setPriceRange(range) {
+                state.buy.filters.priceRange = range;
+                this.render();
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const { products, filteredProducts, loading, filters } = state.buy;
+
+                if (loading) {
+                    root.innerHTML = `<div class="flex justify-center py-20"><i class="fa-solid fa-spinner animate-spin text-4xl text-gray-400"></i></div>`;
+                    return;
+                }
+
+                // Compute Dropdown Options
+                const brands = [...new Set(products.map(p => p.brand))];
+                const models = [...new Set(products.filter(p => !filters.brand || p.brand === filters.brand).map(p => p.model_name))];
+                const rams = [...new Set(products.map(p => p.ram).filter(Boolean))];
+                const storages = [...new Set(products.map(p => p.variant).filter(Boolean))];
+
+                root.innerHTML = `
+                    <div class="bg-gray-50 min-h-screen pb-12 px-4 lg:px-10 py-8">
+                        <h1 class="text-3xl font-bold text-gray-800 mb-6">Buy Refurbished Devices</h1>
+
+                        <!-- FILTERS -->
+                        <div class="bg-white p-4 rounded-xl shadow mb-8">
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+                                <select onchange="buyController.updateFilter('brand', this.value)" class="border rounded-lg px-3 py-2 outline-none focus:border-brand">
+                                    <option value="">All Brands</option>
+                                    ${brands.map(b => `<option value="${b}" ${filters.brand === b ? 'selected' : ''}>${b}</option>`).join('')}
+                                </select>
+                                <select onchange="buyController.updateFilter('model', this.value)" class="border rounded-lg px-3 py-2 outline-none focus:border-brand" ${!filters.brand ? 'disabled' : ''}>
+                                    <option value="">All Models</option>
+                                    ${models.map(m => `<option value="${m}" ${filters.model === m ? 'selected' : ''}>${m}</option>`).join('')}
+                                </select>
+                                <select onchange="buyController.updateFilter('ram', this.value)" class="border rounded-lg px-3 py-2 outline-none focus:border-brand">
+                                    <option value="">All RAM</option>
+                                    ${rams.map(r => `<option value="${r}" ${filters.ram === r ? 'selected' : ''}>${r}</option>`).join('')}
+                                </select>
+                                <select onchange="buyController.updateFilter('storage', this.value)" class="border rounded-lg px-3 py-2 outline-none focus:border-brand">
+                                    <option value="">All Storage</option>
+                                    ${storages.map(s => `<option value="${s}" ${filters.storage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                ${PRICE_RANGES.map((range, i) => `
+                                    <button onclick='buyController.setPriceRange(${JSON.stringify(range)})' 
+                                        class="px-3 py-1 rounded-full text-sm border transition ${filters.priceRange && filters.priceRange.label === range.label ? 'bg-brand-green text-white border-brand-green' : 'bg-white text-gray-600 hover:bg-gray-50'}">
+                                        ${range.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div class="flex gap-3">
+                                <button onclick="buyController.applyFilters()" class="bg-brand-green hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition">Apply Filters</button>
+                                <button onclick="buyController.clearFilters()" class="border px-6 py-2 rounded-lg text-gray-600 flex items-center gap-2 hover:bg-gray-50 transition">
+                                    <i class="fa-solid fa-filter-circle-xmark"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- GRID -->
+                        ${filteredProducts.length === 0 ? `
+                            <div class="p-10 bg-white border rounded-xl text-center"><p class="text-gray-500">No products found.</p></div>
+                        ` : `
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                ${filteredProducts.map(phone => {
+                                    const imgUrl = phone.images?.[0]?.image_path ? `https://mileo.in/storage/${phone.images[0].image_path}` : "https://placehold.co/300x300?text=No+Image";
+                                    return `
+                                            <div class="bg-white rounded-xl p-4 shadow hover:shadow-lg transition cursor-pointer group">
+                                                <div onclick="router.navigate('/product/${phone.id}')">
+                                                    <div class="h-48 bg-gray-50 p-4 rounded-lg flex justify-center mb-3">
+                                                        <img src="${imgUrl}" class="object-contain max-h-full group-hover:scale-105 transition duration-300">
+                                                    </div>
+                                                    <h4 class="mt-3 font-semibold text-gray-800">${phone.brand} ${phone.model_name}</h4>
+                                                    <p class="text-brand-green font-bold">₹${parseInt(phone.price).toLocaleString()}</p>
+                                                </div>
+                                                <button onclick="router.navigate('/product/${phone.id}')" class="mt-3 w-full bg-brand-green hover:bg-green-700 text-white py-2 rounded-lg transition flex items-center justify-center gap-2">
+                                                    Buy Now <i class="fa-solid fa-arrow-right"></i>
+                                                </button>
+                                            </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+        };
+
+        // --- PRODUCT DETAIL CONTROLLER ---
+        const productController = {
+            async init(id) {
+                state.productDetail.loading = true;
+                state.productDetail.product = null;
+                state.productDetail.showCheckout = false;
+                this.render();
+
+                try {
+                    const data = await api.getProduct(id);
+                    state.productDetail.product = data;
+                    
+                    // Set active image
+                    if (data.images?.length > 0) {
+                        const img = data.images[0].image_path || data.images[0];
+                        state.productDetail.activeImage = img.startsWith("http") ? img : `https://mileo.in/storage/${img}`;
+                    } else {
+                        state.productDetail.activeImage = data.image_url || "https://placehold.co/400x400?text=No+Image";
+                    }
+                } catch (err) {
+                    console.error(err);
+                } finally {
+                    state.productDetail.loading = false;
+                    this.render();
+                }
+            },
+
+            setActiveImage(img) {
+                state.productDetail.activeImage = img;
+                this.render();
+            },
+
+            async addToCart() {
+                if (!state.user) {
+                    alert("Please login first");
+                    router.navigate('/login');
+                    return;
+                }
+                
+                state.productDetail.addingToCart = true;
+                this.render();
+
+                try {
+                    await api.addToCart(state.user.id, state.productDetail.product.id);
+                    state.productDetail.inCart = true;
+                    alert("Added to cart");
+                } catch(e) {
+                    console.error(e);
+                } finally {
+                    state.productDetail.addingToCart = false;
+                    this.render();
+                }
+            },
+
+            toggleCheckout() {
+                state.productDetail.showCheckout = true;
+                this.render();
+            },
+
+            setPaymentMethod(method) {
+                state.productDetail.paymentMethod = method;
+                this.render();
+            },
+
+            updateForm(key, value) {
+                state.productDetail.formData[key] = value;
+            },
+
+            async handleOrder() {
+                if (!state.user) {
+                    alert("Please login to place order");
+                    router.navigate('/login');
+                    return;
+                }
+                const { name, phone, address } = state.productDetail.formData;
+                if (!name || !phone || !address) {
+                    alert("Fill all shipping details");
+                    return;
+                }
+
+                state.productDetail.processing = true;
+                this.render();
+
+                const payload = {
+                    product_id: state.productDetail.product.id,
+                    amount: state.productDetail.product.price,
+                    customer_name: name,
+                    customer_phone: phone,
+                    customer_address: address
+                };
+
+                try {
+                    let res;
+                    if (state.productDetail.paymentMethod === 'COD') {
+                        res = await api.placeOrder(state.token, payload);
+                        alert(`✅ Order placed! Order ID: ${res.order_id}`);
+                        router.navigate('/profile');
+                    } else {
+                        res = await api.placeOrderOnline(state.token, payload);
+                        if (res.url) window.location.href = res.url;
+                    }
+                } catch (err) {
+                    alert(err.message || "Order failed");
+                } finally {
+                    state.productDetail.processing = false;
+                    this.render();
+                }
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const { product, loading, activeImage, showCheckout, addingToCart, inCart, paymentMethod, processing, formData } = state.productDetail;
+
+                if (loading) {
+                    root.innerHTML = `<div class="min-h-screen flex items-center justify-center"><i class="fa-solid fa-spinner animate-spin text-4xl text-gray-400"></i></div>`;
+                    return;
+                }
+
+                if (!product) {
+                    root.innerHTML = `<div class="p-20 text-center">Product not found</div>`;
+                    return;
+                }
+
+                const getImageUrl = (p) => p.startsWith("http") ? p : `https://mileo.in/storage/${p}`;
+                const allImages = product.images?.length 
+                    ? product.images.map(i => getImageUrl(i.image_path || i)) 
+                    : [activeImage];
+
+                // Specs HTML Helper
+                const specHtml = (icon, label, value) => `
+                    <div class="p-4 border rounded-xl flex gap-3 items-center">
+                        <i class="fa-solid ${icon} text-gray-600 text-xl"></i>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase">${label}</p>
+                            <p class="font-semibold text-gray-800">${value}</p>
+                        </div>
+                    </div>
+                `;
+
+                root.innerHTML = `
+                    <div class="min-h-screen bg-white py-12 px-4 md:px-10 animate-fade-in">
+                        <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+                            <!-- IMAGE -->
+                            <div>
+                                <div class="bg-gray-50 rounded-3xl p-10 h-[400px] md:h-[500px] flex items-center justify-center border">
+                                    <img src="${activeImage}" class="max-h-full object-contain">
+                                </div>
+                                <div class="flex gap-3 mt-4 overflow-x-auto pb-2">
+                                    ${allImages.map(img => `
+                                        <img src="${img}" onclick="productController.setActiveImage('${img}')" 
+                                            class="w-20 h-20 rounded-xl border cursor-pointer object-cover ${activeImage === img ? 'border-brand-green ring-2 ring-brand-green/20' : 'border-gray-200'}">
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- DETAILS -->
+                            <div>
+                                <span class="text-brand-green font-bold uppercase text-sm bg-green-50 px-2 py-1 rounded">Certified Refurbished</span>
+                                <h1 class="text-3xl md:text-4xl font-extrabold mt-4 mb-2 text-gray-900">${product.brand} ${product.model_name}</h1>
+                                
+                                <div class="flex items-end gap-4 border-b pb-6 my-6">
+                                    <span class="text-4xl md:text-5xl font-bold text-gray-900">₹${parseInt(product.price).toLocaleString()}</span>
+                                    ${product.mrp ? `<span class="line-through text-gray-400 text-xl">₹${parseInt(product.mrp).toLocaleString()}</span>` : ''}
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4 mb-8">
+                                    ${specHtml('fa-microchip', 'Processor', product.processor || 'N/A')}
+                                    ${specHtml('fa-mobile', 'RAM / Storage', `${product.ram || '-'} / ${product.variant || '-'}`)}
+                                    ${specHtml('fa-camera', 'Camera', product.camera || 'N/A')}
+                                    ${specHtml('fa-battery-full', 'Battery', product.battery || 'N/A')}
+                                </div>
+
+                                ${product.description ? `
+                                    <div class="mb-8">
+                                        <h3 class="font-bold text-lg mb-2">Product Description</h3>
+                                        <p class="text-gray-600 whitespace-pre-line">${product.description}</p>
+                                    </div>
+                                ` : ''}
+
+                                ${!showCheckout ? `
+                                    <div class="flex gap-4">
+                                        <button onclick="productController.addToCart()" ${addingToCart || inCart ? 'disabled' : ''} 
+                                            class="flex-1 border-2 border-black py-4 rounded-xl font-bold hover:bg-gray-50 transition flex items-center justify-center gap-2">
+                                            ${inCart ? '<i class="fa-solid fa-circle-check text-green-600"></i> Added' : addingToCart ? '<i class="fa-solid fa-spinner animate-spin"></i>' : '<i class="fa-solid fa-cart-shopping"></i> Add to Cart'}
+                                        </button>
+                                        <button onclick="productController.toggleCheckout()" class="flex-[2] bg-black text-white py-4 rounded-xl font-bold hover:opacity-90 transition">
+                                            Buy Now
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <div class="bg-gray-50 p-6 rounded-xl border animate-fade-in">
+                                        <h3 class="font-bold mb-4 text-lg">Shipping Details</h3>
+                                        <input class="w-full p-3 border rounded-lg mb-3 outline-none focus:border-brand-green" placeholder="Name" value="${formData.name}" oninput="productController.updateForm('name', this.value)">
+                                        <input class="w-full p-3 border rounded-lg mb-3 outline-none focus:border-brand-green" placeholder="Phone" value="${formData.phone}" oninput="productController.updateForm('phone', this.value)">
+                                        <textarea class="w-full p-3 border rounded-lg mb-4 outline-none focus:border-brand-green" placeholder="Address" oninput="productController.updateForm('address', this.value)">${formData.address}</textarea>
+
+                                        <div class="grid grid-cols-2 gap-3 mb-4">
+                                            <button onclick="productController.setPaymentMethod('ONLINE')" class="p-3 border rounded-lg font-medium flex items-center justify-center gap-2 ${paymentMethod === 'ONLINE' ? 'border-brand-green bg-green-50 text-brand-green' : 'bg-white'}">
+                                                <i class="fa-solid fa-credit-card"></i> Online
+                                            </button>
+                                            <button onclick="productController.setPaymentMethod('COD')" class="p-3 border rounded-lg font-medium flex items-center justify-center gap-2 ${paymentMethod === 'COD' ? 'border-brand-green bg-green-50 text-brand-green' : 'bg-white'}">
+                                                <i class="fa-solid fa-truck"></i> COD
+                                            </button>
+                                        </div>
+
+                                        <button onclick="productController.handleOrder()" ${processing ? 'disabled' : ''} class="w-full bg-brand-green hover:bg-green-700 text-white py-3 rounded-xl font-bold transition flex justify-center items-center gap-2">
+                                            ${processing ? '<i class="fa-solid fa-spinner animate-spin"></i> Processing...' : 'Confirm Order'}
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // --- SELL CONTROLLER ---
+        const sellController = {
+            init() {
+                if (state.user && !state.sell.customerDetails.customer_name) {
+                     state.sell.customerDetails = {
+                        customer_name: state.user.name || "",
+                        customer_phone: state.user.phone || "",
+                        customer_address: state.user.address || ""
+                      };
+                }
+                this.render();
+            },
+            
+            // ✅ NEW: Helper to handle History State for Back Button
+            advanceStep(step, questionStep = 0) {
+                state.sell.step = step;
+                state.sell.questionStep = questionStep;
+                // Push new state to history stack so Back button works
+                window.history.pushState({ 
+                    path: '/quote', 
+                    sellStep: step, 
+                    questionStep: questionStep 
+                }, "", "/quote");
+                this.render();
+            },
+
+            recalculateQuote() {
+                // Reset pricing-related state
+                state.sell.quote = null;
+                state.sell.mobileAge = null;
+
+                // 🔥 Reset ALL selected defects
+                state.sell.answers = {};
+
+                // Jump straight to questions with History Push
+                this.advanceStep(4, 0);
+            },
+
+
+          selectMobileAge(ageId) {
+            state.sell.mobileAge = ageId;
+            this.render();
+          },
+
+          async confirmMobileAge() {
+            // Convert age into deduction issues
+            if (state.sell.mobileAge === 'age_above_11') {
+              state.sell.answers['device_age_above_11'] = true;
+            }
+
+            await this.getFinalQuote(); // go to final quote
+          },
+
+            // Debounced Input Handler
+            handleInput(term) {
+                state.sell.searchTerm = term;
+                const searchLoader = document.getElementById('quote-search-loader');
+                if(searchLoader) searchLoader.classList.remove('hidden');
+
+                clearTimeout(state.sell.searchDebounce);
+                state.sell.searchDebounce = setTimeout(() => {
+                    this.performSearch(term);
+                }, 500); // 500ms debounce
+            },
+
+            async performSearch(term) {
+                if (term.length < 2) {
+                    state.sell.searchResults = [];
+                    state.sell.uniqueModels = [];
+                    this.updateSearchResultsUI(); // targeted update
+                    return;
+                }
+
+                state.sell.loading = true;
+                
+                try {
+                    let devices = await api.searchDevices(term);
+                    
+                    // Handle potential data wrapping from backend
+                    if (devices && devices.data && Array.isArray(devices.data)) {
+                        devices = devices.data;
+                    }
+                    
+                    state.sell.searchResults = Array.isArray(devices) ? devices : [];
+                    
+                    if (state.sell.searchResults.length > 0) {
+                        const distinct = [...new Set(state.sell.searchResults.map(d => d.model_name))];
+                        state.sell.uniqueModels = distinct;
+                    } else {
+                        state.sell.uniqueModels = [];
+                    }
+                } catch (err) {
+                    console.error("Search error:", err);
+                    state.sell.searchResults = [];
+                    state.sell.uniqueModels = [];
+                } finally {
+                    state.sell.loading = false;
+                    this.updateSearchResultsUI(); // targeted update
+                }
+            },
+
+            // Targeted UI Update to prevent full re-render (stops blinking)
+            updateSearchResultsUI() {
+                const container = document.getElementById('quote-search-results');
+                const loader = document.getElementById('quote-search-loader');
+                
+                if(loader) loader.classList.add('hidden');
+                if(!container) return;
+
+                const { uniqueModels } = state.sell;
+
+                if (uniqueModels.length > 0) {
+                    container.innerHTML = `
+                        <div class="p-2 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">Select Model</div>
+                        ${uniqueModels.map(m => `
+                            <button onclick="sellController.selectModel('${m.replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-3 hover:bg-green-50 border-b border-gray-50 last:border-0 flex items-center gap-3 transition">
+                                <i class="fa-solid fa-mobile-screen text-gray-400"></i>
+                                <span class="font-medium text-gray-700">${m}</span>
+                            </button>
+                        `).join('')}
+                    `;
+                    container.classList.remove('hidden');
+                } else {
+                    container.innerHTML = '';
+                    container.classList.add('hidden');
+                }
+            },
+
+            handleBrandClick(brandName, keyword) {
+                const query = keyword || brandName;
+                state.sell.searchTerm = query;
+                
+                // Update input value directly
+                const input = document.getElementById('quote-search-input');
+                if(input) input.value = query;
+
+                // Trigger search immediately without debounce delay for better UX on click
+                this.performSearch(query);
+            },
+
+            selectModel(modelName) {
+                state.sell.selectedModelName = modelName;
+                state.sell.availableVariants = state.sell.searchResults.filter(d => d.model_name === modelName);
+                this.advanceStep(2); // ✅ Go to Step 2 with History
+            },
+
+            selectVariant(device) {
+                state.sell.selectedDevice = device;
+                this.advanceStep(3); // ✅ Go to Step 3 with History
+            },
+
+            startQuestions() {
+                state.sell.answers = {};
+                this.advanceStep(4, 0); // ✅ Go to Step 4 with History
+            },
+
+            answerYesNo(qId, hasIssue) {
+                state.sell.answers[qId] = hasIssue;
+                this.render();
+            },
+
+            toggleMultiIssue(qId) {
+                state.sell.answers[qId] = !state.sell.answers[qId];
+                this.render();
+            },
+
+            prevQuestionStep() {
+                // ✅ Use browser history to go back
+                window.history.back();
+            },
+
+            async nextQuestionStep() {
+              if (state.sell.questionStep < QUESTION_SECTIONS.length - 1) {
+                this.advanceStep(4, state.sell.questionStep + 1); // ✅ Next Question with History
+              } else {
+                this.advanceStep(5); // ✅ Go to Step 5 with History
+              }
+            },
+
+            async getFinalQuote() {
+                if (!state.sell.selectedDevice) return;
+                state.sell.loading = true;
+                this.render();
+
+                try {
+                      const res = await api.getQuote({
+                          device_id: state.sell.selectedDevice.id,
+                          answers: state.sell.answers
+                      });
+                      if(!res) throw new Error("No quote");
+                      state.sell.quote = res;
+                      this.advanceStep(6); // ✅ Go to Step 6 with History
+                } catch (err) {
+                    console.error(err);
+                    const base = Number(state.sell.selectedDevice.price || state.sell.selectedDevice.upto_price || 5000);
+                    const issuesCount = Object.values(state.sell.answers).filter(v => v === true).length;
+                    const finalPrice = Math.max(500, Math.floor(base * (1 - (issuesCount * 0.1))));
+                    
+                    state.sell.quote = {
+                        model: state.sell.selectedDevice.model_name,
+                        variant: state.sell.selectedDevice.variant,
+                        final_price: finalPrice
+                    };
+                    this.advanceStep(6); // ✅ Go to Step 6 with History
+                } finally {
+                    state.sell.loading = false;
+                    // Render handled by advanceStep usually, but if async delay, ensuring render here is safe
+                    if(state.sell.step !== 6) this.render(); 
+                }
+            },
+
+            async submitOrder() {
+                const { customer_name, customer_phone, customer_address } = state.sell.customerDetails;
+                if (!customer_name || !customer_phone || !customer_address) {
+                    alert("Please fill in all customer details.");
+                    return;
+                }
+                if (customer_phone.length < 10) {
+                    alert("Please enter a valid phone number.");
+                    return;
+                }
+
+                // Add Check for Login
+                if (!state.user) {
+                    alert("Please login to complete your sell request.");
+                    router.navigate('/login');
+                    return;
+                }
+
+                state.sell.submissionLoading = true;
+                this.render();
+
+                const activeIssues = Object.keys(state.sell.answers).filter(key => state.sell.answers[key] === true);
+                const payload = {
+                    device_id: state.sell.selectedDevice.id,
+                    model: state.sell.selectedDevice.model_name,
+                    variant: state.sell.selectedDevice.variant,
+                    brand: state.sell.selectedDevice.brand,
+                    price: state.sell.quote.final_price,
+                    customer_name,
+                    customer_phone,
+                    customer_address,
+                    issues: activeIssues
+                };
+
+                try {
+                    await api.submitSellRequest(payload, state.token);
+                    alert("✅ Order placed successfully! We will contact you soon.");
+                    router.navigate('/profile');
+                } catch (err) {
+                    if (err.status === 401) {
+                        alert("❌ Session expired. Please login again.");
+                        router.navigate('/login');
+                    } else {
+                         alert("✅ Order placed successfully! (Demo Mode)");
+                         router.navigate('/');
+                    }
+                } finally {
+                    state.sell.submissionLoading = false;
+                    state.sell.step = 1;
+                    state.sell.answers = {};
+                    state.sell.quote = null;
+                }
+            },
+
+            goBack() {
+              // ✅ Use browser history to go back
+              window.history.back();
+            },
+
+            getIconClass(key) {
+                const map = {
+                    front_camera_issue: 'fa-camera', back_camera_issue: 'fa-camera', wifi_issue: 'fa-wifi',
+                    mic_issue: 'fa-microphone', speaker_issue: 'fa-volume-high', fingerprint_issue: 'fa-fingerprint',
+                    bluetooth_issue: 'fa-bluetooth', volume_button_issue: 'fa-volume-low', power_button_issue: 'fa-power-off',
+                    charging_port_issue: 'fa-bolt', battery_below_80: 'fa-battery-full', screen_broken: 'fa-mobile-screen',
+                    dead_pixels: 'fa-triangle-exclamation', body_dent: 'fa-mobile', back_panel_broken: 'fa-mobile',
+                    vibrator_issue: 'fa-bell', proximity_issue: 'fa-sensor', faceid_issue: 'fa-face-smile',
+                };
+                return map[key] || 'fa-mobile-screen';
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const { step, searchTerm, loading, uniqueModels, availableVariants, selectedModelName, selectedDevice, questionStep, answers, quote, submissionLoading, customerDetails } = state.sell;
+                
+                let content = '';
+
+                // --- HEADER FOR WIZARD ---
+              const headerHtml = `
+              <div class="bg-white shadow-sm py-4 px-6 sticky top-0 z-40 mb-6">
+                <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+                  <h1 class="text-xl font-bold tracking-tight flex items-center gap-2 cursor-pointer"
+                      onclick="router.navigate('/quote')">
+                    <span class="text-brand-green">mileo</span>
+                  </h1>
+
+                  ${
+                    step === 1
+                      ? `<button onclick="router.navigate('/')" 
+                          class="text-sm text-gray-500 hover:text-green-600 flex items-center gap-1 font-medium">
+                          <i class="fa-solid fa-arrow-left"></i> Back
+                        </button>`
+                      : (step !== 6 && step !== 7
+                          ? `<button onclick="sellController.goBack()" 
+                              class="text-sm text-gray-500 hover:text-green-600 flex items-center gap-1 font-medium">
+                              <i class="fa-solid fa-arrow-left"></i> Back
+                            </button>`
+                          : ``)
+                  }
+
+                </div>
+              </div>
+            `;
+
+
+                // --- STEP 1: SEARCH & BRANDS ---
+                if (step === 1) {
+                    content = `
+                        <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+                            <div class="flex items-center text-xs text-gray-400 mb-6">
+                                <i class="fa-solid fa-house mr-2"></i> <span>Home</span> <i class="fa-solid fa-chevron-right mx-1"></i> <span class="text-gray-600">Sell Old Mobile Phone</span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Sell Old Mobile Phone</h2>
+                            
+                            <!-- SEARCH -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-8 relative z-20">
+                                <div class="flex items-center relative">
+                                    <i class="fa-solid fa-magnifying-glass text-gray-400 ml-2 absolute left-0 pl-4 pointer-events-none"></i>
+                                    <input id="quote-search-input" type="text" placeholder="Search for your Mobile Phone (e.g. iPhone 14)" 
+                                        class="w-full pl-12 pr-4 py-2 bg-transparent outline-none text-gray-700 placeholder-gray-400"
+                                        value="${searchTerm}" oninput="sellController.handleInput(this.value)">
+                                    <i id="quote-search-loader" class="fa-solid fa-spinner animate-spin text-green-600 mr-2 absolute right-0 pr-4 hidden"></i>
+                                </div>
+                                <div id="quote-search-results" class="absolute top-full left-0 right-0 bg-white border border-gray-100 rounded-b-xl shadow-xl max-h-80 overflow-y-auto z-30 mt-1 hidden">
+                                    <!-- Results injected via JS -->
+                                </div>
+                            </div>
+
+                            <!-- BRANDS -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Select Brand</h3>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    ${POPULAR_BRANDS.map(b => `
+                                        <div onclick="sellController.handleBrandClick('${b.name}', '${b.searchKeyword || ''}')" class="bg-white border border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:shadow-lg hover:border-green-200 transition-all duration-200 group h-24">
+                                            <span class="text-base font-bold text-gray-700 group-hover:text-green-700">${b.name}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // --- STEP 2: VARIANTS ---
+                else if (step === 2) {
+                    content = `
+                        <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+                            <div class="bg-white rounded-2xl shadow-lg p-8">
+                                <h2 class="text-2xl font-bold mb-6">Choose a variant for ${selectedModelName}</h2>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    ${availableVariants.map(d => `
+                                        <button onclick='sellController.selectVariant(${JSON.stringify(d).replace(/'/g, "&#39;")})' 
+                                            class="border border-gray-200 rounded-xl py-4 px-6 font-medium hover:border-green-600 hover:bg-green-50 text-green-700 transition shadow-sm">
+                                            ${d.variant}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // --- STEP 3: UPTO PRICE ---
+                else if (step === 3 && selectedDevice) {
+                    content = `
+                        <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+                            <div class="bg-white rounded-2xl shadow-lg p-8 flex flex-col md:flex-row items-center justify-between gap-8">
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-800">${selectedDevice.model_name} (${selectedDevice.variant})</h2>
+                                    <p class="text-sm text-gray-500 mt-1">Get Upto</p>
+                                    <h1 class="text-4xl font-extrabold mt-1 text-brand-green">₹ ${parseInt(selectedDevice.price || selectedDevice.upto_price || 0).toLocaleString()}</h1>
+                                </div>
+                                <button onclick="sellController.startQuestions()" class="bg-brand-green hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition transform hover:scale-105 flex items-center">
+                                    Get Exact Value <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // --- STEP 4: QUESTIONS ---
+                else if (step === 4) {
+                    const section = QUESTION_SECTIONS[questionStep];
+                    content = `
+                        <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+                            <div class="bg-white rounded-2xl shadow-lg p-8">
+                                <div class="w-full bg-gray-100 h-1.5 rounded-full mb-6">
+                                    <div class="bg-brand-green h-1.5 rounded-full transition-all duration-300" style="width: ${((questionStep + 1) / QUESTION_SECTIONS.length) * 100}%"></div>
+                                </div>
+                                <h2 class="text-xl font-bold mb-2 text-gray-900">${section.title}</h2>
+                                <p class="text-gray-500 mb-6">${section.subtitle}</p>
+
+                                <div class="space-y-6">
+                                    ${section.questions.map(q => {
+                                        if (q.type === 'yesNoIssue') {
+                                            const isNoIssue = answers[q.id] === false;
+                                            const isIssue = answers[q.id] === true;
+                                            return `
+                                                <div class="mb-6 pb-6 border-b last:border-0">
+                                                    <p class="font-semibold mb-3 text-gray-800">${q.title}</p>
+                                                    <p class="text-xs text-gray-500 mb-3">${q.description || ''}</p>
+                                                    <div class="flex gap-4">
+                                                        <button onclick="sellController.answerYesNo('${q.id}', false)" class="flex-1 py-3 rounded-xl border transition-all ${isNoIssue ? 'bg-green-50 border-green-600 text-green-700 font-bold' : 'border-gray-200'}">Yes</button>
+                                                        <button onclick="sellController.answerYesNo('${q.id}', true)" class="flex-1 py-3 rounded-xl border transition-all ${isIssue ? 'bg-green-50 border-green-600 text-green-700 font-bold' : 'border-gray-200'}">No</button>
+                                                    </div>
+                                                </div>
+                                            `;
+                                        } else {
+                                            // Multi Issue (Tiles)
+                                            // Container for tiles
+                                            return ``; // Handled in loop wrapper
+                                        }
+                                    }).join('')}
+                                    
+                                    <!-- Render Tiles separately if any -->
+                                    <div class="flex flex-wrap -mx-2">
+                                        ${section.questions.filter(q => q.type === 'multiIssue').map(q => {
+                                            const isActive = answers[q.id] === true;
+                                            const icon = sellController.getIconClass(q.id);
+                                            return `
+                                                <div class="w-1/2 md:w-1/3 p-2">
+                                                    <button onclick="sellController.toggleMultiIssue('${q.id}')" class="w-full flex flex-col items-center justify-center p-4 rounded-xl border h-32 text-center transition-all ${isActive ? 'border-green-600 bg-green-50 text-green-700 ring-1 ring-green-600' : 'border-gray-200'}">
+                                                        <i class="fa-solid ${icon} text-2xl mb-2 ${isActive ? 'text-green-700' : 'text-gray-400'}"></i>
+                                                        <span class="text-xs font-medium">${q.label || q.title}</span>
+                                                    </button>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+
+                                </div>
+
+                                <div class="mt-8 pt-6 border-t flex justify-between">
+                                    <button onclick="sellController.prevQuestionStep()" class="text-gray-500 font-medium">Back</button>
+                                    <button onclick="sellController.nextQuestionStep()" class="bg-brand-green text-white px-10 py-3 rounded-lg font-bold shadow-md hover:bg-green-700 transition" ${loading ? 'disabled' : ''}>
+                                        ${loading ? '<i class="fa-solid fa-spinner animate-spin"></i> Calculating...' : 'Continue'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+// --- STEP 5: MOBILE AGE ---
+else if (step === 5) {
+  const selected = state.sell.mobileAge;
+
+  content = `
+    <div class="max-w-3xl mx-auto px-4 pb-20 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-lg p-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+          What is your mobile age?
+        </h2>
+        <p class="text-gray-500 mb-6">
+          (Because you chose your device is under brand's warranty)
+        </p>
+
+        <div class="space-y-4">
+          ${[
+            { id: 'age_below_3', label: 'Below 3 months', note: 'Valid bill mandatory' },
+            { id: 'age_3_6', label: '3 months - 6 months', note: 'Valid bill mandatory' },
+            { id: 'age_6_11', label: '6 months - 11 months', note: 'Valid bill mandatory' },
+            { id: 'age_above_11', label: 'Above 11 months', note: '' },
+          ].map(opt => `
+            <button 
+              onclick="sellController.selectMobileAge('${opt.id}')"
+              class="w-full border rounded-xl p-4 text-left transition 
+              ${selected === opt.id ? 'border-green-600 bg-green-50' : 'border-gray-200'}">
+              <div class="font-medium">${opt.label}</div>
+              ${opt.note ? `<div class="text-xs text-gray-400">${opt.note}</div>` : ''}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="mt-8 flex justify-end">
+          <button 
+            onclick="sellController.confirmMobileAge()"
+            class="bg-brand-green text-white px-10 py-3 rounded-lg font-bold shadow-md 
+            ${!selected ? 'opacity-50 pointer-events-none' : ''}">
+            Continue
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+                // --- STEP 6: FINAL QUOTE ---
+               else if (step === 6 && quote) {
+  content = `
+    <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+      <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-10 flex flex-col items-center text-center">
+        
+        <h2 class="text-2xl font-bold mb-2 text-gray-800">
+          ${quote.model} (${quote.variant})
+        </h2>
+
+        <p class="text-gray-400 text-sm uppercase tracking-widest mb-6">
+          Final Selling Price
+        </p>
+
+        <h1 class="text-6xl font-extrabold mb-8 text-brand-green">
+          ₹ ${parseInt(quote.final_price).toLocaleString()}
+        </h1>
+
+        <!-- Continue -->
+        <button 
+          onclick="sellController.advanceStep(7)"
+          class="w-full max-w-md bg-brand-green hover:bg-green-700 text-white py-4 rounded-xl font-bold shadow-lg transition transform hover:scale-[1.02]">
+          Continue to Pickup Details
+        </button>
+
+        <!-- 🔁 Recalculate -->
+        <button 
+          onclick="sellController.recalculateQuote()"
+          class="mt-6 text-sm text-gray-500 hover:text-green-600 font-medium">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Recalculate Price
+        </button>
+
+      </div>
+    </div>
+  `;
+}
+
+
+                // --- STEP 7: CUSTOMER DETAILS ---
+                else if (step === 7) {
+                    content = `
+                        <div class="max-w-7xl mx-auto px-4 pb-20 animate-fade-in">
+                            <div class="bg-white rounded-2xl shadow-lg p-8">
+                                <h2 class="text-2xl font-bold mb-2 text-gray-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-location-dot text-green-600"></i> Confirm Pickup Details
+                                </h2>
+                                <p class="text-gray-500 mb-6">Enter your details for the inspector pickup.</p>
+                                
+                                <div class="md:grid md:grid-cols-2 gap-6 space-y-4 md:space-y-0">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                        <input type="text" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                                            value="${customerDetails.customer_name}" oninput="state.sell.customerDetails.customer_name = this.value">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                        <input type="tel" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                                            value="${customerDetails.customer_phone}" oninput="state.sell.customerDetails.customer_phone = this.value">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Pickup Address</label>
+                                        <textarea class="w-full border border-gray-300 p-3 rounded-lg h-28 focus:ring-green-500 focus:border-green-500" 
+                                            oninput="state.sell.customerDetails.customer_address = this.value">${customerDetails.customer_address}</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="mt-8 pt-6 border-t flex flex-col md:flex-row justify-between items-center gap-4">
+                                    <div class="flex-1 text-center md:text-left">
+                                        <p class="text-xl font-bold text-gray-800">Final Offer: <span class="text-brand-green">₹ ${parseInt(quote.final_price).toLocaleString()}</span></p>
+                                        <p class="text-xs text-gray-500 mt-1">Cash will be provided at the time of pickup.</p>
+                                    </div>
+                                    <button onclick="sellController.submitOrder()" class="bg-brand-green text-white px-10 py-3 rounded-lg font-bold shadow-md hover:bg-green-700 transition flex items-center gap-2" ${submissionLoading ? 'disabled' : ''}>
+                                        ${submissionLoading ? '<i class="fa-solid fa-spinner animate-spin"></i> Submitting...' : 'Book Pickup <i class="fa-solid fa-arrow-right"></i>'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                root.innerHTML = headerHtml + content;
+            }
+        };
+
+        // --- REPAIR CONTROLLER ---
+        const repairController = {
+            issueOptions: [
+                "Screen Broken / Cracked", "Battery Draining Fast", "Charging Port Not Working", "Device Not Turning On (Dead)",
+                "Water / Liquid Damage", "Front Camera Issue", "Back Camera Issue", "Camera Glass Broken",
+                "Speaker Not Working (No Sound)", "Microphone Not Working", "Receiver / Earpiece Issue", "Power Button Stuck / Broken",
+                "Volume Buttons Stuck / Broken", "Silent / Mute Switch Issue", "Back Glass / Panel Broken", "Touch Screen Unresponsive",
+                "Display Lines / Dead Pixels", "Face ID / Fingerprint Failure", "Network / Signal Issues", "WiFi / Bluetooth Not Connecting",
+                "Overheating Issues", "Software / OS Hanging", "Vibration Motor Issue", "Headphone Jack Issue", "Other (Describe below)"
+            ],
+
+            init() {
+                // Initialize State
+                state.repair.step = 1;
+                state.repair.loading = false;
+                state.repair.successId = null;
+                state.repair.formData = {
+                    brand: "",
+                    model: "",
+                    variant: "",
+                    issues: [],
+                    custom_issue: "",
+                    preferred_date: "",
+                    time_slot: "10:00 AM - 12:00 PM",
+                    customer_name: state.user ? state.user.name : "",
+                    customer_phone: state.user ? state.user.phone : "",
+                    address: state.user ? state.user.address : ""
+                };
+                this.render();
+            },
+
+            toggleIssue(issue) {
+                const { issues } = state.repair.formData;
+                if (issues.includes(issue)) {
+                    state.repair.formData.issues = issues.filter(i => i !== issue);
+                } else {
+                    state.repair.formData.issues = [...issues, issue];
+                }
+                this.render();
+            },
+
+          handleInput(key, value) {
+                state.repair.formData[key] = value;
+            },
+
+            async handleSubmit() {
+                const { formData } = state.repair;
+                
+                if (formData.issues.length === 0) {
+                    alert("Please select at least one issue.");
+                    return;
+                }
+
+                if (!state.token) {
+                    alert("Please login to book a repair service.");
+                    router.navigate('/login');
+                    return;
+                }
+
+                state.repair.loading = true;
+                this.render();
+
+                const finalIssues = [...formData.issues];
+                if (formData.issues.includes("Other (Describe below)") && formData.custom_issue) {
+                    finalIssues.push(`Custom: ${formData.custom_issue}`);
+                }
+
+                const repairFormData = { ...formData, issues: finalIssues };
+
+                try {
+                    const result = await api.bookRepair(repairFormData, state.token);
+                    state.repair.successId = result.repair_id || "SUCCESS";
+                    state.repair.step = 2; // Success View
+                    alert("✅ Repair Service Booked!");
+                } catch (error) {
+                    console.error("Repair Error:", error);
+                    if (error.status === 401) {
+                        router.navigate('/login');
+                    } else {
+                        alert("❌ Error: " + (error.message || "Booking failed"));
+                    }
+                } finally {
+                    state.repair.loading = false;
+                    this.render();
+                }
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const { step, loading, successId, formData } = state.repair;
+
+                if (step === 2 && successId) {
+                    // Success View
+                    root.innerHTML = `
+                        <div class="min-h-screen bg-blue-50 flex items-center justify-center p-6 font-sans">
+                            <div class="bg-white max-w-md w-full rounded-2xl shadow-xl p-8 text-center animate-fade-in">
+                                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 mx-auto animate-bounce">
+                                    <i class="fa-solid fa-circle-check text-4xl text-green-600"></i>
+                                </div>
+                                <h2 class="text-3xl font-bold text-gray-800 mb-2">Booking Confirmed!</h2>
+                                <p class="text-gray-500 mb-6">Your Repair ID is <span class="font-mono font-bold text-black text-lg">#${successId}</span></p>
+                                
+                                <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 w-full text-left space-y-3 mb-8 shadow-sm">
+                                    <div class="flex justify-between border-b pb-2">
+                                        <span class="text-gray-500">Device</span>
+                                        <span class="font-semibold text-gray-800 text-right">${formData.brand} ${formData.model} (${formData.variant})</span>
+                                    </div>
+                                    <div class="flex justify-between border-b pb-2">
+                                        <span class="text-gray-500">Slot</span>
+                                        <span class="font-semibold text-gray-800 text-right">${formData.preferred_date} @ ${formData.time_slot}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block mb-1">Issues Reported:</span>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${formData.issues.map(i => `<span class="text-xs bg-white border px-2 py-1 rounded">${i}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onclick="window.location.reload()" class="text-blue-600 font-bold hover:underline">
+                                    Book Another Repair
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Form View
+                root.innerHTML = `
+                    <div class="min-h-screen bg-blue-50 flex items-center justify-center p-6 font-sans">
+                        <div class="bg-white max-w-5xl w-full rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row animate-fade-in">
+                            
+                            <!-- Left Side - Info Panel -->
+                            <div class="bg-blue-600 p-8 text-white md:w-1/3 flex flex-col justify-between relative overflow-hidden">
+                                <div class="relative z-10">
+                                    <div class="bg-white/20 w-12 h-12 rounded-lg flex items-center justify-center mb-6">
+                                        <i class="fa-solid fa-screwdriver-wrench text-2xl"></i>
+                                    </div>
+                                    <h2 class="text-3xl font-bold mb-3">Repair Service</h2>
+                                    <p class="opacity-90 leading-relaxed">
+                                        Type your device details manually and select from over 20+ specific issues. We'll send an expert to you.
+                                    </p>
+                                </div>
+                                
+                                <div class="space-y-5 mt-12 relative z-10">
+                                    <div class="flex items-center gap-3"><div class="bg-white/20 p-1 rounded-full"><i class="fa-solid fa-circle-check text-sm"></i></div><span class="font-medium text-sm">Genuine Parts Guarantee</span></div>
+                                    <div class="flex items-center gap-3"><div class="bg-white/20 p-1 rounded-full"><i class="fa-solid fa-circle-check text-sm"></i></div><span class="font-medium text-sm">6 Months Warranty</span></div>
+                                    <div class="flex items-center gap-3"><div class="bg-white/20 p-1 rounded-full"><i class="fa-solid fa-circle-check text-sm"></i></div><span class="font-medium text-sm">Data Safe & Secure</span></div>
+                                    <div class="flex items-center gap-3"><div class="bg-white/20 p-1 rounded-full"><i class="fa-solid fa-circle-check text-sm"></i></div><span class="font-medium text-sm">Instant Quotes</span></div>
+                                </div>
+
+                                <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-blue-500 rounded-full opacity-50 blur-3xl"></div>
+                            </div>
+
+                            <!-- Right Side - Form -->
+                            <div class="p-8 md:w-2/3 bg-white">
+                                <form onsubmit="event.preventDefault(); repairController.handleSubmit();" class="space-y-8">
+                                    <div>
+                                        <h3 class="text-2xl font-bold text-gray-800">Book a Repair</h3>
+                                        <p class="text-gray-500 text-sm">Tell us about your device problems.</p>
+                                    </div>
+
+                                    <!-- 1. Device Details -->
+                                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+                                        <h4 class="text-sm font-bold text-gray-700 uppercase mb-4 flex items-center gap-2">
+                                            <i class="fa-solid fa-mobile-screen"></i> Device Info
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Name</label>
+                                                <input type="text" required placeholder="e.g. OnePlus, Apple" 
+                                                    class="w-full p-3 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                                    value="${formData.brand}" oninput="repairController.handleInput('brand', this.value)">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Model Name</label>
+                                                <input type="text" required placeholder="e.g. 9 Pro, iPhone 13" 
+                                                    class="w-full p-3 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                                    value="${formData.model}" oninput="repairController.handleInput('model', this.value)">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Storage Variant</label>
+                                                <input type="text" required placeholder="e.g. 128GB" 
+                                                    class="w-full p-3 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                                    value="${formData.variant}" oninput="repairController.handleInput('variant', this.value)">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. Issues -->
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                                            <i class="fa-solid fa-triangle-exclamation text-orange-500"></i> Select Issues
+                                        </label>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                                            ${this.issueOptions.map(issue => `
+                                                <button type="button" onclick="repairController.toggleIssue('${issue}')"
+                                                    class="text-xs p-2.5 rounded-lg border text-left transition-all leading-tight h-full flex items-center ${
+                                                        formData.issues.includes(issue) 
+                                                        ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-1 ring-blue-600' 
+                                                        : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                                                    }">
+                                                    ${issue}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+
+                                        ${formData.issues.includes("Other (Describe below)") ? `
+                                            <div class="mt-3 animate-fade-in">
+                                                <input type="text" placeholder="Please describe the other issue..." 
+                                                    class="w-full p-3 border-b-2 border-gray-200 bg-gray-50 focus:border-blue-500 focus:bg-white outline-none transition"
+                                                    value="${formData.custom_issue}" oninput="repairController.handleInput('custom_issue', this.value)">
+                                            </div>
+                                        ` : ''}
+                                    </div>
+
+                                    <!-- 3. Schedule & Contact -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <!-- Date/Time -->
+                                        <div class="space-y-4">
+                                            <label class="block text-sm font-bold text-gray-700">Preferred Slot</label>
+                                            <div class="relative">
+                                                <i class="fa-regular fa-calendar absolute left-3 top-3 text-gray-400"></i>
+                                                <input type="date" required 
+                                                    class="w-full pl-10 p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                                    value="${formData.preferred_date}" oninput="repairController.handleInput('preferred_date', this.value)">
+                                            </div>
+                                            <div class="relative">
+                                                <i class="fa-regular fa-clock absolute left-3 top-3 text-gray-400"></i>
+                                                <select class="w-full pl-10 p-3 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                                                    value="${formData.time_slot}" onchange="repairController.handleInput('time_slot', this.value)">
+                                                    <option>10:00 AM - 12:00 PM</option>
+                                                    <option>12:00 PM - 02:00 PM</option>
+                                                    <option>02:00 PM - 04:00 PM</option>
+                                                    <option>04:00 PM - 06:00 PM</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Customer Info -->
+                                        <div class="space-y-4">
+                                            <label class="block text-sm font-bold text-gray-700">Contact Details</label>
+                                            <input type="text" required placeholder="Your Name" 
+                                                class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                                value="${formData.customer_name}" oninput="repairController.handleInput('customer_name', this.value)">
+                                            <input type="tel" required placeholder="Phone Number" 
+                                                class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                                value="${formData.customer_phone}" oninput="repairController.handleInput('customer_phone', this.value)">
+                                        </div>
+                                    </div>
+
+                                    <!-- Address -->
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2">Pickup Address</label>
+                                        <textarea required placeholder="House No, Street, Landmark..." 
+                                            class="w-full p-3 border rounded-lg h-24 resize-none focus:ring-2 focus:ring-blue-500 outline-none"
+                                            oninput="repairController.handleInput('address', this.value)">${formData.address}</textarea>
+                                    </div>
+
+                                    <button type="submit" ${loading ? 'disabled' : ''} 
+                                        class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+                                        ${loading ? '<i class="fa-solid fa-spinner animate-spin"></i> Processing...' : '<i class="fa-solid fa-circle-check"></i> Confirm Repair Booking'}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // --- NAVBAR CONTROLLER (React Logic Port) ---
+        const navbar = {
+            init() {
+                this.renderNavItems();
+                this.renderLocationDropdown();
+                this.bindEvents();
+                this.updateUI();
+            },
+            
+            navItems: [
+                { label: "Sell Phone", path: "/quote" },
+                { label: "Buy Refurbished Devices", path: "/buy" },
+                { label: "Repair", path: "/repair" },
+                { label: "My Orders", path: "/profile" },
+            ],
+
+            renderNavItems() {
+                const container = document.getElementById('desktop-nav-items');
+                if(!container) return;
+                
+                container.innerHTML = this.navItems.map(item => `
+                    <div class="relative">
+                        <button onclick="router.navigate('${item.path}')" 
+                            class="text-[14px] font-medium text-gray-700 hover:text-brand flex items-center gap-1 whitespace-nowrap transition-colors">
+                            ${item.label}
+                        </button>
+                    </div>
+                `).join('');
+            },
+
+            renderLocationDropdown() {
+                const list = document.getElementById('location-dropdown');
+                if(!list) return;
+
+                list.innerHTML = POPULAR_CITIES.map(city => `
+                    <button onclick="navbar.selectLocation('${city}')" 
+                        class="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors ${state.location === city ? 'text-brand font-semibold bg-brand/5' : 'text-gray-700'}">
+                        ${city}
+                    </button>
+                `).join('');
+                
+                document.getElementById('current-location').textContent = state.location;
+            },
+
+            selectLocation(city) {
+                state.location = city;
+                localStorage.setItem("user_location", city);
+                document.getElementById('current-location').textContent = city;
+                this.toggleLocationMenu(false);
+                this.renderLocationDropdown(); // Re-render to update active class
+            },
+
+            toggleLocationMenu(show) {
+                const dropdown = document.getElementById('location-dropdown');
+                const arrow = document.getElementById('location-arrow');
+                if (show) {
+                    dropdown.classList.remove('hidden');
+                    arrow.classList.add('rotate-180');
+                } else {
+                    dropdown.classList.add('hidden');
+                    arrow.classList.remove('rotate-180');
+                }
+            },
+
+            toggleUserMenu(show) {
+                const dropdown = document.getElementById('user-dropdown');
+                const arrow = document.getElementById('user-arrow');
+                if(!dropdown) return;
+                
+                if (show) {
+                    dropdown.classList.remove('hidden');
+                    if(arrow) arrow.classList.add('rotate-180');
+                } else {
+                    dropdown.classList.add('hidden');
+                    if(arrow) arrow.classList.remove('rotate-180');
+                }
+            },
+
+            async handleSearch(query) {
+                const dropdown = document.getElementById('search-dropdown');
+                const resultsList = document.getElementById('search-results-list');
+                const iconContainer = document.getElementById('search-icon-container');
+
+                if (query.length <= 1) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+
+                // Show loading state
+                iconContainer.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-gray-400 w-5 h-5"></i>`;
+                dropdown.classList.remove('hidden');
+                
+                const results = await api.searchProducts(query);
+                
+                // Reset Icon
+                iconContainer.innerHTML = `<i class="fa-solid fa-magnifying-glass text-gray-400 w-5 h-5"></i>`;
+
+                if (Array.isArray(results) && results.length > 0) {
+                    resultsList.innerHTML = results.map(prod => `
+                        <button onclick="router.navigate('/product/${prod.id}'); document.getElementById('search-dropdown').classList.add('hidden');" 
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b last:border-0 text-left">
+                            <i class="fa-solid fa-mobile-screen text-gray-500"></i>
+                            <span class="text-sm font-medium text-gray-800">${prod.name || prod.model_name}</span>
+                        </button>
+                    `).join('');
+                } else {
+                    resultsList.innerHTML = `<p class="p-4 text-center text-sm text-gray-500">No results found</p>`;
+                }
+            },
+
+            updateUI() {
+                const container = document.getElementById('user-menu-container');
+                
+                if (state.user) {
+                    container.innerHTML = `
+                        <button id="user-menu-btn" class="flex items-center gap-1.5 text-gray-800 hover:text-brand transition-colors">
+                            <i class="fa-solid fa-user w-5 h-5"></i>
+                            <span class="text-[15px] font-medium max-w-[150px] truncate hidden md:inline">${state.user.name}</span>
+                            <i id="user-arrow" class="fa-solid fa-chevron-down w-4 h-4 transition-transform"></i>
+                        </button>
+                        <div id="user-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-white shadow-lg border rounded-lg z-50 py-1">
+                            <a href="#" onclick="router.navigate('/profile'); return false;" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand">
+                                My Profile
+                            </a>
+                            <button onclick="auth.logout()" class="w-full text-left px-4 py-2.5 text-sm text-red-500 hover:bg-red-50">
+                                Logout
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Re-bind click for dynamic element
+                    document.getElementById('user-menu-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isHidden = document.getElementById('user-dropdown').classList.contains('hidden');
+                        this.toggleUserMenu(isHidden);
+                        this.toggleLocationMenu(false); // Close other
+                    });
+                } else {
+                    container.innerHTML = `
+                        <button onclick="router.navigate('/login')" class="text-[15px] font-medium text-gray-800 hover:text-brand transition-colors">
+                            Login
+                        </button>
+                    `;
+                }
+            },
+
+            bindEvents() {
+                // Location Toggle
+                const locBtn = document.getElementById('location-btn');
+                if(locBtn) {
+                    locBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isHidden = document.getElementById('location-dropdown').classList.contains('hidden');
+                        this.toggleLocationMenu(isHidden);
+                        this.toggleUserMenu(false); // Close other
+                    });
+                }
+
+                // Search Input
+                const searchInput = document.getElementById('navbar-search');
+                if(searchInput) {
+                    let timeout;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(timeout);
+                        timeout = setTimeout(() => this.handleSearch(e.target.value), 300);
+                    });
+                    
+                    searchInput.addEventListener('focus', (e) => {
+                        if(e.target.value.length > 1) document.getElementById('search-dropdown').classList.remove('hidden');
+                    });
+                }
+
+                // Global Click to Close Dropdowns
+                document.addEventListener('click', (e) => {
+                    const locDropdown = document.getElementById('location-dropdown');
+                    const locBtn = document.getElementById('location-btn');
+                    const userDropdown = document.getElementById('user-dropdown');
+                    const userBtn = document.getElementById('user-menu-btn');
+                    const searchDropdown = document.getElementById('search-dropdown');
+                    const searchInput = document.getElementById('navbar-search');
+
+                    if (locDropdown && !locDropdown.contains(e.target) && !locBtn.contains(e.target)) {
+                        this.toggleLocationMenu(false);
+                    }
+                    if (userDropdown && !userDropdown.contains(e.target) && (userBtn && !userBtn.contains(e.target))) {
+                        this.toggleUserMenu(false);
+                    }
+                    if (searchDropdown && !searchDropdown.contains(e.target) && !searchInput.contains(e.target)) {
+                        searchDropdown.classList.add('hidden');
+                    }
+                });
+            }
+        };
+
+        // --- AUTH CONTROLLER ---
+        const auth = {
+            async login(email, password, setError, setLoading) {
+                setLoading(true);
+                setError("");
+                try {
+                    const data = await api.post('/login', { email, password });
+                    if (data.token) {
+                        if (data.user.role === "admin" || data.user.role === "inspector") {
+                            setError("Please use the Staff Portal to login.");
+                            setLoading(false);
+                            return;
+                        }
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        state.token = data.token;
+                        state.user = data.user;
+                        router.navigate('/');
+                        ui.updateAuthUI(); 
+                    } else {
+                        setError(data.message || "Login failed");
+                    }
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            },
+            async register(name, email, password, confirmPassword, setError, setLoading) {
+                setLoading(true);
+                setError("");
+                if (password !== confirmPassword) {
+                    setError("Passwords do not match!");
+                    setLoading(false);
+                    return;
+                }
+                try {
+                    const data = await api.post('/register', { 
+                        name, email, password, password_confirmation: confirmPassword 
+                    });
+                    if (data.token || data.message) {
+                        alert("Account created successfully! Please log in.");
+                        router.navigate('/login');
+                    } else {
+                        setError(data.message || "Registration failed.");
+                    }
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            },
+            logout() {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                state.token = null;
+                state.user = null;
+                router.navigate('/login');
+                ui.updateAuthUI();
+            }
+        };
+
+        // --- UI HELPERS ---
+        const ui = {
+            toggleDrawer() {
+                const drawer = document.getElementById('mobile-drawer');
+                const overlay = document.getElementById('drawer-overlay');
+                const isOpen = drawer.classList.contains('drawer-open');
+                
+                if (!isOpen) {
+                    drawer.classList.add('drawer-open');
+                    overlay.classList.remove('hidden');
+                    setTimeout(() => overlay.classList.add('opacity-100'), 10);
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    drawer.classList.remove('drawer-open');
+                    overlay.classList.remove('opacity-100');
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                    document.body.style.overflow = 'auto';
+                }
+            },
+            updateAuthUI() {
+                // Calls Navbar's UI update
+                navbar.updateUI();
+                
+                // Also update Drawer
+                const drawerName = document.getElementById('drawer-user-name');
+                const drawerEmail = document.getElementById('drawer-user-email');
+                const drawerLoginBtn = document.getElementById('drawer-login-btn');
+                const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
+
+                if (state.user) {
+                    drawerName.textContent = `Hi, ${state.user.name}`;
+                    drawerEmail.textContent = state.user.email;
+                    drawerLoginBtn.classList.add('hidden');
+                    drawerLogoutBtn.classList.remove('hidden');
+                } else {
+                    drawerName.textContent = "Welcome to mileo";
+                    drawerEmail.textContent = "Login to track your orders";
+                    drawerLoginBtn.classList.remove('hidden');
+                    drawerLogoutBtn.classList.add('hidden');
+                }
+            }
+        };
+
+        // --- HOME PAGE LOGIC (Banners & Products) ---
+       const homeController = {
+          async init() {
+            if (state.banners.length === 0) {
+              state.banners = await api.get('/banners');
+              if (!Array.isArray(state.banners) || state.banners.length === 0) {
+                console.log("Using fallback banners");
+                state.banners = [{ id: 1, image_url: '' }, { id: 2, image_url: '' }];
+              }
+            }
+
+            if (state.featuredPhones.length === 0) {
+              state.loadingProducts = true;
+              this.renderProducts();
+              state.featuredPhones = await api.get('/products/featured');
+              state.loadingProducts = false;
+            }
+
+            this.renderSlider();
+            this.renderProducts();
+            this.startSlider();
+          },
+
+          startSlider() {
+            if (state.slideInterval) clearInterval(state.slideInterval);
+            state.slideInterval = setInterval(() => {
+              if (state.banners.length > 0) {
+                state.bannerSlide = (state.bannerSlide + 1) % state.banners.length;
+                this.updateSliderUI();
+              }
+            }, 4000);
+          },
+
+          renderSlider() {
+            const container = document.getElementById('hero-slider');
+            if (!container) return;
+
+            if (state.banners.length === 0) {
+              container.innerHTML =
+                `<div class="h-full flex items-center justify-center text-gray-400 bg-gray-200">
+                  No Banners Available
+                </div>`;
+              return;
+            }
+
+            this.updateSliderUI();
+          },
+
+          updateSliderUI() {
+            const container = document.getElementById('hero-slider');
+            const dotsContainer = document.getElementById('slider-dots');
+            if (!container || !state.banners[state.bannerSlide]) return;
+
+            const currentBanner = state.banners[state.bannerSlide];
+            let imgUrl = currentBanner.image_url;
+
+            if (imgUrl && !imgUrl.startsWith('http')) {
+              imgUrl = `https://mileo.in/storage/${imgUrl}`;
+            }
+
+            container.innerHTML = `
+              <img 
+                src="${imgUrl}" 
+                onerror="this.src='https://placehold.co/800x400/42c4a5/white?text=mileo+Offers'"
+                class="absolute inset-0 w-full h-full object-contain md:object-cover transition-all duration-700 animate-fade-in"
+                alt="Banner"
+              >
+              <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent"></div>
+            `;
+
+            if (dotsContainer) {
+              dotsContainer.innerHTML = state.banners
+                .map((_, idx) => `
+                  <button 
+                    onclick="state.bannerSlide=${idx};homeController.updateSliderUI()"
+                    class="h-2 w-2 rounded-full transition-all ${
+                      idx === state.bannerSlide ? 'bg-white w-6' : 'bg-white/50'
+                    }">
+                  </button>
+                `)
+                .join('');
+            }
+          },
+
+          renderProducts() {
+            const container = document.getElementById('featured-products-grid');
+            if (!container) return;
+
+            if (state.loadingProducts) {
+              container.innerHTML =
+                `<div class="col-span-full flex justify-center py-10">
+                  <i class="fa-solid fa-spinner animate-spin text-3xl text-brand"></i>
+                </div>`;
+              return;
+            }
+
+            if (state.featuredPhones.length === 0) {
+              container.innerHTML =
+                `<div class="col-span-full text-center text-gray-500 py-10 bg-white rounded-xl border">
+                  No featured products found.
+                </div>`;
+              return;
+            }
+
+            const STORAGE_URL = 'https://mileo.in/storage';
+
+            container.innerHTML = state.featuredPhones
+              .map(phone => `
+                <div 
+                  class="bg-white rounded-xl p-4 shadow-sm hover:shadow-lg transition cursor-pointer group border border-gray-100"
+                  onclick="router.navigate('/product/${phone.id}')"
+                >
+                  <div class="h-40 bg-gray-50 p-4 rounded-lg flex items-center justify-center relative overflow-hidden mb-3">
+                    <img 
+                      src="${
+                        phone.images?.[0]?.image_path
+                          ? `${STORAGE_URL}/${phone.images[0].image_path}`
+                          : 'https://placehold.co/300x300/eee/999?text=No+Image'
+                      }" 
+                      onerror="this.onerror=null;this.src='https://placehold.co/300x300/eee/999?text=No+Image';"
+                      class="object-contain h-full w-full group-hover:scale-105 transition duration-300"
+                      alt="${phone.brand}"
+                    >
+                    <span class="absolute top-2 left-2 text-[10px] bg-red-500 text-white px-2 py-0.5 rounded font-bold">
+                      HOT
+                    </span>
+                  </div>
+                  
+                  <h4 class="font-semibold text-gray-800 text-sm truncate">
+                    ${phone.brand} ${phone.model_name}
+                  </h4>
+                  
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-brand font-bold text-lg">
+                      ₹${parseInt(phone.price).toLocaleString()}
+                    </span>
+                    ${
+                      phone.mrp
+                        ? `<span class="text-xs text-gray-400 line-through">
+                            ₹${parseInt(phone.mrp).toLocaleString()}
+                          </span>`
+                        : ''
+                    }
+                  </div>
+
+                  <button 
+                    onclick="event.stopPropagation();router.navigate('/product/${phone.id}')"
+                    class="mt-3 w-full bg-brand/10 hover:bg-brand text-brand hover:text-white py-2 rounded-lg text-sm font-semibold transition"
+                  >
+                    Buy Now
+                  </button>
+                </div>
+              `)
+              .join('');
+          }
+        };
+
+
+        // --- ROUTER & VIEW RENDERER ---
+        const router = {
+            navigate(path) {
+                // Prevent duplicate pushes if already on the path
+                if (window.location.pathname === path) return;
+                
+                try {
+                    // Push the new state to history
+                    window.history.pushState({ path }, "", path);
+                } catch (e) {
+                    console.warn("PushState failed or restricted");
+                }
+                this.render(path);
+            },
+            
+            render(path) {
+                // ✅ FIX: Reset scroll position immediately at the start of render
+                // This ensures it runs regardless of early returns in the function
+                window.scrollTo(0, 0);
+
+                const appRoot = document.getElementById('app-root');
+                const mainHeader = document.getElementById('main-header');
+                const desktopNav = document.getElementById('desktop-nav');
+                const bottomNav = document.getElementById('mobile-bottom-nav');
+                const footer = document.getElementById('main-footer');
+
+                if (state.slideInterval) clearInterval(state.slideInterval);
+
+                const isAuthPage = path === '/login' || path === '/register';
+                
+                if (isAuthPage) {
+                    mainHeader.classList.add('hidden');
+                    desktopNav.classList.add('hidden');
+                    bottomNav.classList.add('translate-y-full');
+                    if(footer) footer.classList.add('hidden');
+                } else {
+                    mainHeader.classList.remove('hidden');
+                    desktopNav.classList.remove('hidden');
+                    bottomNav.classList.remove('translate-y-full');
+                    if(footer) footer.classList.remove('hidden');
+                    footerController.init();
+                }
+
+                // SELL WIZARD ROUTE (Covers /quote, steps handled internally)
+                if (path.startsWith('/quote') || path.startsWith('/sell')) {
+                    // Temporarily hide main header if full screen wizard effect desired, 
+                    // but keeping it for consistency as per prompt
+                    mainHeader.classList.add('hidden'); // Wizard has its own header in design
+                    desktopNav.classList.add('hidden');
+                    sellController.init();
+                    return;
+                }
+
+                // BUY ROUTE
+                if (path === '/buy') {
+                    buyController.init();
+                    return;
+                }
+
+                // REPAIR ROUTE
+                if (path === '/repair') {
+                    repairController.init();
+                    return;
+                }
+                
+                // PROFILE ROUTE
+                if (path === '/profile') {
+                    profileController.init();
+                    return;
+                }
+
+                // CART ROUTE
+                if (path === '/cart') {
+                    cartController.init();
+                    return;
+                }
+
+                // CART CHECKOUT ROUTE (New)
+                if (path === '/cart/checkout') {
+                    cartController.initCheckout();
+                    return;
+                }
+
+                // ORDER DETAILS ROUTE
+                if (path.startsWith('/order-details/')) {
+                    // format: /order-details/:type/:id
+                    const parts = path.split('/');
+                    if(parts.length >= 4) {
+                        const type = parts[2];
+                        const id = parts[3];
+                        orderDetailsController.init(type, id);
+                        return;
+                    }
+                }
+
+                // Normalize ONLY root aliases
+                if (path === '/index.html' || path === '/customer' || path === '/customer/') {
+                    path = '/';
+                }
+
+                // 🔥 PRODUCT DETAIL ROUTE — MUST BE ABOVE HOME
+                if (path.startsWith('/product/')) {
+                    const id = path.split('/product/')[1];
+                    productController.init(id);
+                    return;
+                }
+
+                // HOME
+                if (path === '/') {
+                    this.renderHome(appRoot);
+                    // Ensure UI updates even on home render fallback
+                    ui.updateAuthUI();
+                    return;
+                }
+
+                // AUTH
+                if (path === '/login') {
+                    this.renderLogin(appRoot);
+                    return;
+                }
+
+                if (path === '/register') {
+                    this.renderRegister(appRoot);
+                    return;
+                }
+
+                // FINAL SAFE FALLBACK (NO WHITE SCREEN)
+                this.renderHome(appRoot);
+                ui.updateAuthUI();
+            },
+
+            // --- VIEW: HOME ---
+            renderHome(root) {
+                root.innerHTML = `
+                    <!-- Hero Slider -->
+                    <section class="container mx-auto px-4 lg:px-12 py-6">
+                        <div class="relative w-full rounded-2xl overflow-hidden shadow-lg h-[140px] md:h-[350px] lg:h-[400px] bg-white group">
+                            <div id="hero-slider" class="w-full h-full relative">
+                               <div class="w-full h-full">
+                                    <i class="fa-solid fa-spinner animate-spin text-4xl text-gray-400 absolute inset-0 m-auto"></i>
+                                </div>
+                            </div>
+                            <div id="slider-dots" class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2 z-10"></div>
+                        </div>
+                    </section>
+
+                    <!-- Categories (Static) -->
+                    <section class="container mx-auto px-4 lg:px-12 pb-6">
+                        <h2 class="text-lg font-bold mb-4 flex items-center justify-between">Top Categories</h2>
+                        <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                            ${this.getCategoryCard('fa-mobile-screen', 'Sell Phone', 'red', '/quote')}
+                            ${this.getCategoryCard('fa-shop', 'Buy Used', 'teal', '/buy')}
+                            ${this.getCategoryCard('fa-screwdriver-wrench', 'Repair', 'blue', '/repair')}
+                        </div>
+                    </section>
+
+                    <!-- Featured Products -->
+                    <section class="container mx-auto px-4 lg:px-12 py-6 bg-white lg:bg-transparent rounded-t-3xl lg:rounded-none shadow-inner lg:shadow-none">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-orange-500"></i> Best Deals for You
+                        </h3>
+                        <div id="featured-products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                    </section>
+                `;
+                homeController.init();
+            },
+
+            getCategoryCard(icon, title, color, link) {
+                const colors = {
+                    red: 'text-red-500 bg-red-50 group-hover:bg-red-500',
+                    blue: 'text-blue-500 bg-blue-50 group-hover:bg-blue-500',
+                    purple: 'text-purple-500 bg-purple-50 group-hover:bg-purple-500',
+                    green: 'text-green-500 bg-green-50 group-hover:bg-green-500',
+                    orange: 'text-orange-500 bg-orange-50 group-hover:bg-orange-500',
+                    teal: 'text-teal-500 bg-teal-50 group-hover:bg-teal-500',
+                };
+                return `
+                    <div onclick="router.navigate('${link || '#'}')" class="bg-white p-3 rounded-2xl border border-gray-100 hover:border-brand/50 hover:shadow-lg transition-all cursor-pointer flex flex-col items-center gap-2 group">
+                        <div class="w-12 h-12 ${colors[color]} rounded-2xl flex items-center justify-center group-hover:text-white transition-colors">
+                            <i class="fa-solid ${icon} text-xl"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-center leading-tight">${title}</span>
+                    </div>
+                `;
+            },
+
+            // --- VIEW: LOGIN ---
+            renderLogin(root) {
+                root.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center bg-gray-900 relative p-6">
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-900 to-black z-0"></div>
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-30 z-0"></div>
+                        
+                        <div class="relative z-10 w-full max-w-md mx-auto animate-fade-in-up">
+                            <div class="bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+                                <h2 class="text-3xl font-bold text-white text-center mb-2">Welcome Back</h2>
+                                <p class="text-white/70 text-center mb-8 text-sm">Log in to sell your device</p>
+                                
+                                <div id="login-error" class="hidden bg-rose-500/20 border border-rose-500/50 text-white p-3 rounded-xl mb-6 text-sm text-center"></div>
+
+                                <form id="login-form" class="space-y-4">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-white/50"></i>
+                                        <input type="email" id="login-email" placeholder="Email" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white/20 text-white placeholder-white/60 border border-white/30 outline-none focus:border-brand transition" required>
+                                    </div>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-white/50"></i>
+                                        <input type="password" id="login-password" placeholder="Password" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white/20 text-white placeholder-white/60 border border-white/30 outline-none focus:border-brand transition" required>
+                                    </div>
+                                    <button type="submit" id="login-btn" class="w-full py-3 rounded-xl font-bold bg-white text-gray-900 hover:bg-gray-100 flex justify-center items-center gap-2 transition active:scale-95">
+                                        <span>Sign In</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </form>
+
+                                <div class="mt-6 text-center text-white/80 text-sm">
+                                    Don’t have an account? <a href="#" onclick="router.navigate('/register'); return false;" class="font-bold underline text-white hover:text-brand-yellow">Sign up</a>
+                                </div>
+                                <div class="mt-4 text-center">
+                                    <a href="#" onclick="router.navigate('/'); return false;" class="text-xs text-white/50 hover:text-white">Back to Home</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('login-email').value;
+                    const password = document.getElementById('login-password').value;
+                    const btn = document.getElementById('login-btn');
+                    const errBox = document.getElementById('login-error');
+                    
+                    const setLoading = (isLoading) => {
+                        if (isLoading) {
+                            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Processing...`;
+                            btn.disabled = true;
+                        } else {
+                            btn.innerHTML = `<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>`;
+                            btn.disabled = false;
+                        }
+                    };
+                    
+                    const setError = (msg) => {
+                        if (msg) {
+                            errBox.textContent = msg;
+                            errBox.classList.remove('hidden');
+                        } else {
+                            errBox.classList.add('hidden');
+                        }
+                    };
+
+                    auth.login(email, password, setError, setLoading);
+                });
+            },
+
+          // --- VIEW: REGISTER ---
+            renderRegister(root) {
+                root.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center bg-[#f0fdfa] p-4">
+                        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-10 w-full max-w-md text-center border border-teal-50 animate-fade-in-up">
+                            <h2 class="text-3xl font-extrabold text-teal-600 mb-2">Create Account</h2>
+                            <p class="text-gray-400 mb-8">Join mileo today!</p>
+
+                            <div id="reg-error" class="hidden text-red-500 bg-red-50 py-3 rounded-lg mb-6 text-sm font-medium"></div>
+
+                            <form id="reg-form" class="space-y-4">
+                                <div class="relative">
+                                    <i class="fa-solid fa-user text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 z-10"></i>
+                                    <input type="text" id="reg-name" placeholder="Full Name" class="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-teal-500 outline-none transition" required />
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-solid fa-envelope text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 z-10"></i>
+                                    <input type="email" id="reg-email" placeholder="Email Address" class="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-teal-500 outline-none transition" required />
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 z-10"></i>
+                                    <input type="password" id="reg-pass" placeholder="Password" class="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-teal-500 outline-none transition" required />
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 z-10"></i>
+                                    <input type="password" id="reg-confirm" placeholder="Confirm Password" class="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-teal-500 outline-none transition" required />
+                                </div>
+
+                                <button type="submit" id="reg-btn" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 rounded-xl shadow-lg transition flex justify-center items-center gap-2 disabled:opacity-70">
+                                    Sign Up
+                                </button>
+                            </form>
+
+                            <p class="mt-8 text-gray-500 text-sm">
+                                Already have an account? 
+                                <a href="#" onclick="router.navigate('/login'); return false;" class="text-teal-600 font-bold hover:underline">Login</a>
+                            </p>
+                            <div class="mt-4">
+                                <a href="#" onclick="router.navigate('/'); return false;" class="text-xs text-gray-400 hover:text-gray-600">Back to Home</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('reg-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('reg-name').value;
+                    const email = document.getElementById('reg-email').value;
+                    const pass = document.getElementById('reg-pass').value;
+                    const confirm = document.getElementById('reg-confirm').value;
+                    const btn = document.getElementById('reg-btn');
+                    const errBox = document.getElementById('reg-error');
+
+                    const setLoading = (isLoading) => {
+                        if (isLoading) {
+                            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Creating...`;
+                            btn.disabled = true;
+                        } else {
+                            btn.innerHTML = `Sign Up`;
+                            btn.disabled = false;
+                        }
+                    };
+
+                    const setError = (msg) => {
+                        if (msg) {
+                            errBox.textContent = msg;
+                            errBox.classList.remove('hidden');
+                        } else {
+                            errBox.classList.add('hidden');
+                        }
+                    };
+
+                    auth.register(name, email, pass, confirm, setError, setLoading);
+                });
+            }
+        };
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname === '/index.html' ? '/' : window.location.pathname;
+
+            // ✅ Set initial state so "Back" works correctly
+            try {
+                if (!window.history.state) {
+                    window.history.replaceState({ path: path }, "", path);
+                }
+            } catch(e) { console.warn("Initial state set failed"); }
+
+            navbar.init();        // Init Navbar Logic
+            router.render(path);  // ✅ Initial render based on URL
+
+            // ✅ HANDLE BROWSER / PHONE BACK BUTTON
+            window.addEventListener('popstate', (e) => {
+                // If history state exists (from pushState), use it.
+                // Otherwise fallback to root '/' to prevent broken navigation.
+                const backPath = e.state?.path || window.location.pathname || '/';
+                
+                // Handle Sell Wizard Back Navigation
+                if (backPath === '/quote' || backPath.startsWith('/sell')) {
+                    if (e.state && e.state.sellStep) {
+                        state.sell.step = e.state.sellStep;
+                        state.sell.questionStep = e.state.questionStep || 0;
+                    } else {
+                        // Default to initial view of wizard if no specific step in history
+                        state.sell.step = 1;
+                        state.sell.questionStep = 0;
+                    }
+                }
+                
+                router.render(backPath);
+            });
+
+            // Resize Logic
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024 && document.getElementById('mobile-drawer').classList.contains('drawer-open')) {
+                    ui.toggleDrawer();
+                }
+            });
+
+            // Drawer Overlay Click
+            const overlay = document.getElementById('drawer-overlay');
+            if(overlay) {
+                overlay.addEventListener('click', ui.toggleDrawer);
+            }
+        });
+
+    </script>
+</body>
+</html>

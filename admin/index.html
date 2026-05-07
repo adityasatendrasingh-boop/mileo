@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mileo Admin | Staff Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- jsPDF and AutoTable for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .login-bg { background: radial-gradient(circle at top right, #0f172a, #1e293b); }
+        #dashboard-view.hidden, #login-view.hidden { display: none; }
+        
+        /* Animations for Modal */
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-zoom-in { animation: zoomIn 0.2s ease-out forwards; }
+
+        /* Navigation hiding logic */
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        /* Mobile Sidebar Transitions */
+        .sidebar-transition { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 flex min-h-screen overflow-x-hidden">
+
+    <!-- Login View Section -->
+    <div id="login-view" class="fixed inset-0 z-50 flex items-center justify-center login-bg px-4">
+        <div class="w-full max-w-md p-6 sm:p-8 bg-white rounded-2xl shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex p-4 rounded-full bg-emerald-50 text-emerald-600 mb-4 shadow-inner">
+                    <i data-lucide="shield-check" class="w-10 h-10"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">mileo Staff Portal</h2>
+                <p class="text-slate-500 text-sm mt-1">Authorized Access Only</p>
+            </div>
+            <div id="login-error" class="hidden p-3 mb-6 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl text-center font-medium"></div>
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400"></i>
+                        </span>
+                        <input type="email" id="email" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-slate-50/50" placeholder="admin@mileo.com" required />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+                        </span>
+                        <input type="password" id="password" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all bg-slate-50/50" placeholder="••••••••" required />
+                    </div>
+                </div>
+                <button type="submit" id="login-button" class="w-full py-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-slate-900/20">
+                    <span id="button-text">Secure Login</span>
+                    <i id="loading-spinner" data-lucide="loader-2" class="animate-spin w-5 h-5 hidden"></i>
+                </button>
+            </form>
+            <p class="mt-8 text-center text-[10px] text-slate-400 uppercase tracking-widest font-semibold">© <span id="current-year"></span> mileo Electronics Recyclers</p>
+        </div>
+    </div>
+
+    <!-- Dashboard View Section -->
+    <div id="dashboard-view" class="hidden w-full flex min-h-screen relative">
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden glass-effect"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-gray-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:flex-col sidebar-transition h-full">
+            <div class="p-6 flex justify-between items-center lg:block">
+                <h1 class="text-2xl font-bold text-green-600 tracking-tight">mileo<span class="text-gray-800">Admin</span></h1>
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <nav class="flex-1 px-4 space-y-1 overflow-y-auto" id="sidebar-nav"></nav>
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="handleLogout()" class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full rounded-lg transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5 mr-3"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0 bg-gray-100 h-screen overflow-hidden">
+            <!-- Header -->
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-8 sticky top-0 z-10 shrink-0">
+                <div class="flex items-center gap-4 w-full md:w-auto">
+                    <!-- Hamburger Menu -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <div class="relative w-full max-w-md hidden sm:block">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"><i data-lucide="search" class="w-4 h-4 text-gray-400"></i></span>
+                        <input type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:outline-none" placeholder="Search across dashboard...">
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <button class="p-2 text-gray-400 hover:text-gray-600 relative"><i data-lucide="bell" class="w-6 h-6"></i></button>
+                    <!-- User Avatar (Clickable to go to Profile) -->
+                    <div class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-1.5 rounded-lg transition-colors" onclick="switchView('profile')">
+                        <div id="user-avatar" class="h-8 w-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-bold text-xs uppercase">AD</div>
+                        <span id="user-name" class="text-sm font-medium text-gray-700 hidden sm:block">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full">
+                
+                <!-- VIEW: DASHBOARD (Includes Stats, Repairs, and Sells) -->
+                <div id="view-dashboard" class="content-section active w-full">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6 sm:mb-8">Admin Dashboard</h1>
+                    
+                    <!-- Stats Grid -->
+                    <div id="stats-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8"></div>
+
+                    <!-- Repair Requests Table Section -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-8 sm:mb-10 border border-blue-100">
+                        <div class="px-4 sm:px-6 py-4 border-b bg-blue-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-blue-900 flex items-center gap-2"><i data-lucide="wrench" class="w-5 h-5"></i> Recent Repair Requests</h2>
+                            <div class="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 sm:gap-3">
+                                <div class="relative w-full sm:w-auto">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                                    <input id="repair-search-input" type="text" placeholder="Search..." class="w-full sm:w-auto pl-9 pr-3 py-1.5 border rounded-lg text-sm outline-none">
+                                </div>
+                                <select id="repair-status-filter" class="w-full sm:w-auto px-3 py-1.5 border rounded-lg text-sm outline-none">
+                                    <option value="ALL">All Status</option><option value="PENDING">Pending</option><option value="ASSIGNED">Assigned</option><option value="IN_PROGRESS">In Progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
+                                </select>
+                                <select id="repair-date-filter" class="w-full sm:w-auto px-3 py-1.5 border rounded-lg text-sm outline-none">
+                                    <option value="ALL">All Dates</option><option value="TODAY">Today</option><option value="YESTERDAY">Yesterday</option><option value="LAST7">Last 7 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left min-w-[800px]"><thead class="bg-blue-50/50 text-blue-800 text-xs uppercase sticky top-0 z-20"><tr><th class="px-6 py-3">Code</th><th class="px-6 py-3">Device Details</th><th class="px-6 py-3">Issues</th><th class="px-6 py-3">Customer & Slot</th><th class="px-6 py-3">Status / Inspector</th><th class="px-6 py-3 text-right">Actions</th></tr></thead><tbody id="repair-table-body" class="divide-y divide-gray-100"></tbody></table>
+                        </div>
+                    </div>
+
+                    <!-- Sell Requests Table Section -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-8 sm:mb-10 border border-gray-200">
+                        <div class="px-4 sm:px-6 py-4 border-b bg-gray-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">📲 Recent Sell Requests</h2>
+                            <div class="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 sm:gap-3">
+                                <div class="relative w-full sm:w-auto">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                                    <input id="sell-search-input" type="text" placeholder="Search..." class="w-full sm:w-auto pl-9 pr-3 py-1.5 border rounded-lg text-sm outline-none">
+                                </div>
+                                <select id="sell-status-filter" class="w-full sm:w-auto px-3 py-1.5 border rounded-lg text-sm outline-none">
+                                    <option value="ALL">All Status</option><option value="pending">Pending</option><option value="assigned">Assigned</option><option value="awaiting payment">Awaiting Payment</option><option value="moved to inventory">Moved to Inventory</option>
+                                </select>
+                                <select id="sell-date-filter" class="w-full sm:w-auto px-3 py-1.5 border rounded-lg text-sm outline-none">
+                                    <option value="ALL">All Dates</option><option value="TODAY">Today</option><option value="YESTERDAY">Yesterday</option><option value="LAST7">Last 7 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left min-w-[800px]"><thead class="bg-gray-50 text-gray-500 text-xs uppercase sticky top-0 z-20"><tr><th class="px-6 py-3">ID</th><th class="px-6 py-3">Device & Price</th><th class="px-6 py-3 Customer">Customer</th><th class="px-6 py-3">Status / Inspector</th><th class="px-6 py-3">Sales Price & Action</th></tr></thead><tbody id="sell-table-body" class="divide-y divide-gray-100"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: PROFILE (NEW ADDITION) -->
+                <div id="view-profile" class="content-section w-full hidden">
+                    <div class="max-w-xl mx-auto mt-10">
+                        <!-- Back Button -->
+                        <button onclick="switchView('dashboard')" class="mb-6 flex items-center text-gray-500 hover:text-black transition-colors font-medium">
+                            <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i> Back to Dashboard
+                        </button>
+                        
+                        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 text-center">
+                            <!-- Avatar Placeholder -->
+                            <div class="w-24 h-24 bg-green-100 text-green-700 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-inner" id="profile-avatar-large">
+                                AD
+                            </div>
+                            
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">Staff Profile</h2>
+                            
+                            <!-- Status Badge -->
+                            <div class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-green-100 text-green-700 mb-8 border border-green-200">
+                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span> Active
+                            </div>
+                            
+                            <!-- Email Display -->
+                            <div class="text-left bg-gray-50 p-6 rounded-xl border border-gray-200">
+                                <label class="text-xs font-bold text-gray-500 uppercase block mb-2 tracking-wider">Registered Email</label>
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="mail" class="w-5 h-5 text-gray-400"></i>
+                                    <span class="font-mono text-gray-800 text-lg" id="profile-email-display">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: TRAFFIC ANALYTICS -->
+                <div id="view-traffic" class="content-section w-full">
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Traffic Analytics</h2>
+                    <div id="traffic-loading" class="flex justify-center items-center h-64">
+                        <i data-lucide="loader-2" class="animate-spin text-teal-600 w-8 h-8"></i>
+                    </div>
+                    <div id="traffic-content" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="traffic-summary"></div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                <i data-lucide="monitor" class="w-5 h-5 text-gray-500"></i> Device Breakdown
+                            </h3>
+                            <div id="device-breakdown-list" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: BANNERS -->
+                <div id="view-banners" class="content-section w-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Home Page Banners</h2>
+                        <div class="relative w-full sm:w-auto">
+                            <input type="file" id="bannerUpload" class="hidden" accept="image/*" onchange="handleBannerUpload(event)">
+                            <label for="bannerUpload" id="banner-upload-btn" class="bg-black text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-bold hover:bg-gray-800 cursor-pointer transition w-full sm:w-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Upload New Banner
+                            </label>
+                        </div>
+                    </div>
+                    <div id="banners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- VIEW: ORDERS -->
+                <div id="view-orders" class="content-section w-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Order Management</h2>
+                        <button onclick="exportOrdersPDF()" class="flex items-center justify-center w-full sm:w-auto gap-2 bg-black text-white px-4 py-2 rounded shadow-lg hover:bg-gray-800 transition">
+                            <i data-lucide="file-down" class="w-4 h-4"></i> Export PDF
+                        </button>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border flex flex-col md:flex-row gap-4 flex-wrap shadow-sm mb-6">
+                        <div class="relative flex-1 min-w-[250px]">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4.5 h-4.5"></i>
+                            <input id="order-search" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-100 outline-none" placeholder="Search Order ID, Name, Phone...">
+                        </div>
+                        <select id="order-status-filter" class="border p-2 rounded outline-none w-full md:w-auto">
+                            <option value="All">All Status</option><option value="PENDING">Pending</option><option value="PROCESSING">Processing</option><option value="SHIPPED">Shipped</option><option value="DELIVERED">Delivered</option>
+                        </select>
+                        <select id="order-date-filter" class="border p-2 rounded outline-none w-full md:w-auto">
+                            <option value="All">All Time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7days">Last 7 Days</option>
+                        </select>
+                    </div>
+                    <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left min-w-[900px]">
+                                <thead class="bg-gray-50 text-xs uppercase text-gray-500 font-semibold border-b">
+                                    <tr><th class="px-6 py-4">Product</th><th class="px-6 py-4">Order ID</th><th class="px-6 py-4">Customer</th><th class="px-6 py-4">Amount</th><th class="px-6 py-4">Payment</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Date</th><th class="px-6 py-4 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody id="orders-table-body" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between px-6 py-4 border-t bg-gray-50">
+                            <span class="text-sm text-gray-500" id="order-page-info">Page 1 of 1</span>
+                            <div class="flex gap-2">
+                                <button id="order-prev-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                <button id="order-next-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: PAYMENTS -->
+                <div id="view-payments" class="content-section w-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="credit-card" class="w-6 h-6"></i> Payment Gateways
+                    </h2>
+                    <div id="payments-loading" class="p-10 text-center text-gray-500 font-medium">Loading settings...</div>
+                    <div id="gateways-container" class="grid grid-cols-1 gap-6"></div>
+                </div>
+
+                <!-- VIEW: SELL MODELS -->
+                <div id="view-sell-models" class="content-section w-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Sell Models Management</h2>
+                        <button onclick="openSellModelModal()" class="bg-black text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-bold shadow-lg hover:bg-gray-800 transition w-full sm:w-auto">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add New Model
+                        </button>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-sm mb-6">
+                        <div class="relative w-full max-w-md">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4.5 h-4.5"></i>
+                            <input id="sm-search" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-100 outline-none" placeholder="Search Model...">
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[700px]">
+                                <thead class="bg-gray-50 text-xs uppercase text-gray-500 font-semibold border-b">
+                                    <tr><th class="px-6 py-4">Model Name</th><th class="px-6 py-4">Variant / RAM</th><th class="px-6 py-4">Upto Price</th><th class="px-6 py-4">Buy Price</th><th class="px-6 py-4 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody id="sm-table-body" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between px-6 py-4 border-t bg-gray-50">
+                            <span class="text-sm text-gray-500" id="sm-page-info">Page 1 of 1</span>
+                            <div class="flex gap-2">
+                                <button id="sm-prev-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                <button id="sm-next-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: USERS -->
+                <div id="view-users" class="content-section w-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-2">
+                        <h2 class="text-2xl font-bold text-gray-800">User Management</h2>
+                        <span class="text-sm text-gray-500" id="total-users-label">Total Users: 0+</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6">
+                        <div class="relative w-full max-w-md">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4.5 h-4.5"></i>
+                            <input id="user-search" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-100 outline-none" placeholder="Search by Name, Email or Phone...">
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[800px]">
+                                <thead class="bg-gray-50 text-xs uppercase text-gray-500 font-semibold border-b">
+                                    <tr><th class="px-6 py-4">User</th><th class="px-6 py-4">Role</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Joined Date</th><th class="px-6 py-4 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between px-6 py-4 border-t bg-gray-50">
+                            <span class="text-sm text-gray-500" id="user-page-info">Page 1 of 1</span>
+                            <div class="flex gap-2">
+                                <button id="user-prev-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                <button id="user-next-btn" class="p-2 border rounded hover:bg-white disabled:opacity-50"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: AUTHORITY -->
+                <div id="view-authority" class="content-section w-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Authority Management</h2>
+                    <div class="bg-white p-6 rounded-xl border shadow-sm border-purple-100 mb-10">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-purple-600"></i> Add New Authority
+                        </h2>
+                        <form id="authority-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <input type="text" id="auth-name" placeholder="Full Name" required class="border p-2 rounded-lg outline-none w-full">
+                            <input type="email" id="auth-email" placeholder="Email Address" required class="border p-2 rounded-lg outline-none w-full">
+                            <input type="password" id="auth-pass" placeholder="Password" required class="border p-2 rounded-lg outline-none w-full">
+                            <select id="auth-role" class="border p-2 rounded-lg bg-white outline-none w-full">
+                                <option value="inspector">Inspector</option><option value="admin">Admin</option>
+                            </select>
+                            <button type="submit" id="auth-submit-btn" class="bg-slate-900 text-white px-4 py-2 rounded-lg font-bold hover:bg-black transition flex items-center justify-center gap-2 w-full">
+                                <span id="auth-btn-text">Add Staff</span><i id="auth-spinner" data-lucide="loader-2" class="animate-spin w-4 h-4 hidden"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden border-purple-100">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead class="bg-gray-50 border-b text-gray-600 text-xs uppercase font-semibold">
+                                    <tr><th class="p-4">Name</th><th class="p-4">Role</th><th class="p-4">Status</th><th class="p-4">Action</th></tr>
+                                </thead>
+                                <tbody id="authority-table-body" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                        <div id="authority-empty" class="p-8 text-center text-gray-500 hidden">No authority records found.</div>
+                    </div>
+                </div>
+
+                <!-- VIEW: PRODUCT & INVENTORY (Combined) -->
+                <div id="view-inventory" class="content-section w-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Product & Inventory Management</h2>
+                    
+                    <div id="product-form-container" class="bg-white p-4 sm:p-8 rounded-2xl shadow-sm mb-10 border-2 border-blue-100">
+                        <h2 id="form-title" class="text-xl sm:text-2xl font-bold mb-6 flex items-center gap-2 text-gray-800"><i data-lucide="plus-circle" class="text-blue-600"></i> Add New Product</h2>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-gray-500 uppercase text-xs">Basic Details</h3>
+                                <select id="f-category" class="w-full border p-3 rounded-lg"><option>Mobile</option><option>Laptop</option><option>Watch</option></select>
+                                <input id="f-brand" placeholder="Brand" class="w-full border p-3 rounded-lg">
+                                <input id="f-model" placeholder="Model Name" class="w-full border p-3 rounded-lg">
+                                <input id="f-variant" placeholder="Variant" class="w-full border p-3 rounded-lg">
+                                <div class="flex gap-2">
+                                    <input id="f-price" type="number" placeholder="Sales Price" class="w-1/2 border p-3 rounded-lg">
+                                    <input id="f-mrp" type="number" placeholder="MRP" class="w-1/2 border p-3 rounded-lg">
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-gray-500 uppercase text-xs">Specs</h3>
+                                <input id="f-processor" placeholder="Processor" class="w-full border p-3 rounded-lg">
+                                <div class="flex gap-2"><input id="f-ram" placeholder="RAM" class="w-1/2 border p-3 rounded-lg"><input id="f-display" placeholder="Display" class="w-1/2 border p-3 rounded-lg"></div>
+                                <input id="f-camera" placeholder="Camera" class="w-full border p-3 rounded-lg">
+                                <input id="f-battery" placeholder="Battery" class="w-full border p-3 rounded-lg">
+                                <select id="f-condition" class="w-full border p-3 rounded-lg"><option>Refurbished - Superb</option><option>Refurbished - Good</option><option>Refurbished - Fair</option><option>New Open Box</option></select>
+                            </div>
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-gray-500 uppercase text-xs">Media & Extra</h3>
+                                <input type="file" id="f-files" multiple accept="image/*" class="w-full border p-3 rounded-lg">
+                                <div id="image-previews" class="flex flex-wrap gap-2"></div>
+                                <textarea id="f-desc" placeholder="Description" class="w-full border p-3 rounded-lg h-24"></textarea>
+                                <div class="flex items-center gap-2 bg-yellow-50 p-2 rounded border border-yellow-200">
+                                    <input type="checkbox" id="f-featured" class="w-5 h-5 accent-yellow-600">
+                                    <span class="text-sm font-bold text-gray-700">Show in Best Deals</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button id="btn-cancel" onclick="resetProductForm()" class="hidden w-1/3 bg-gray-200 py-3 rounded-lg">Cancel</button>
+                                    <button id="btn-submit" onclick="submitProductForm()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-lg">Add Product +</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-10 border border-gray-200">
+                        <div class="px-4 sm:px-6 py-4 border-b bg-gray-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Inventory <span id="inv-count"></span></h2>
+                            <div class="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 sm:gap-3">
+                                <div class="relative w-full sm:w-auto">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                                    <input id="inv-search" type="text" placeholder="Search Brand/Model..." class="w-full sm:w-auto pl-9 pr-3 py-1.5 border rounded-lg text-sm outline-none">
+                                </div>
+                                <select id="inv-cat-filter" class="w-full sm:w-auto px-3 py-1.5 border rounded-lg text-sm outline-none">
+                                    <option value="ALL">All Categories</option><option value="Mobile">Mobile</option><option value="Laptop">Laptop</option><option value="Watch">Watch</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left min-w-[700px]"><thead class="bg-gray-50 text-gray-500 text-xs uppercase sticky top-0 z-20"><tr><th class="px-6 py-3">Product</th><th class="px-6 py-3">Details</th><th class="px-6 py-3">Sales Price</th><th class="px-6 py-3 text-right">Actions</th></tr></thead><tbody id="inventory-table-body" class="divide-y divide-gray-100"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- UPDATE MODAL (Action Modal) -->
+    <div id="action-modal" class="fixed inset-0 hidden items-center justify-center bg-black/60 backdrop-blur-sm z-[9999] px-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm sm:max-w-md border border-gray-200 animate-zoom-in relative">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-gray-800">Update Request</h3>
+                <button onclick="closeActionModal()" class="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Assign Inspector</label>
+                    <select id="modal-inspector" class="w-full border-2 border-gray-200 p-3 rounded-lg bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Update Status</label>
+                    <select id="modal-status" class="w-full border-2 border-gray-200 p-3 rounded-lg bg-white">
+                        <option value="PENDING">PENDING</option><option value="ASSIGNED">ASSIGNED</option><option value="IN_PROGRESS">IN PROGRESS</option><option value="COMPLETED">COMPLETED</option><option value="CANCELLED">CANCELLED</option>
+                    </select>
+                </div>
+                <button onclick="saveModalChanges()" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 shadow-lg flex items-center justify-center gap-2"><i data-lucide="check-circle" class="w-5 h-5"></i> Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER STATUS MODAL -->
+    <div id="order-status-modal" class="fixed inset-0 hidden items-center justify-center bg-black/60 backdrop-blur-sm z-[9999] px-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md animate-zoom-in relative">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-gray-800" id="order-modal-title">Order Management</h3>
+                <button onclick="closeOrderStatusModal()" class="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="handleUpdateOrderStatus('PROCESSING')" class="bg-slate-900 text-white p-3 rounded-lg font-bold hover:bg-black transition text-sm">PROCESSING</button>
+                <button onclick="handleUpdateOrderStatus('SHIPPED')" class="bg-slate-900 text-white p-3 rounded-lg font-bold hover:bg-black transition text-sm">SHIPPED</button>
+                <button onclick="handleUpdateOrderStatus('DELIVERED')" class="bg-green-600 text-white p-3 rounded-lg font-bold hover:bg-green-700 transition text-sm">DELIVERED</button>
+                <button onclick="handleUpdateOrderStatus('CANCELLED')" class="bg-red-600 text-white p-3 rounded-lg font-bold hover:bg-red-700 transition text-sm">CANCELLED</button>
+            </div>
+            <div id="order-modal-loading" class="hidden mt-4 text-center text-blue-600 animate-pulse text-sm font-bold">Processing...</div>
+        </div>
+    </div>
+
+    <!-- SELL MODEL MODAL -->
+    <div id="sm-modal" class="fixed inset-0 hidden items-center justify-center bg-black/60 backdrop-blur-sm z-[9999] px-4">
+        <div class="bg-white p-6 rounded-xl w-full max-w-2xl animate-zoom-in relative max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800" id="sm-modal-title">Add Model</h3>
+                <button onclick="closeSellModelModal()" class="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <form id="sm-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="sm-model_name" placeholder="Model Name" class="border p-2 rounded outline-none" required />
+                <input id="sm-brand" placeholder="Brand" class="border p-2 rounded outline-none" required />
+                <input id="sm-variant" placeholder="Variant" class="border p-2 rounded outline-none" />
+                <select id="sm-category" class="border p-2 rounded outline-none bg-white">
+                    <option value="mobile">Mobile</option><option value="laptop">Laptop</option><option value="watch">Watch</option>
+                </select>
+                <input id="sm-upto_price" placeholder="Upto Price" class="border p-2 rounded outline-none" type="number" required />
+                <input id="sm-price" placeholder="Buy Price" class="border p-2 rounded outline-none" type="number" required />
+                <input id="sm-mrp" placeholder="MRP" class="border p-2 rounded outline-none" type="number" />
+                <input id="sm-ram" placeholder="RAM" class="border p-2 rounded outline-none" />
+                <input id="sm-processor" placeholder="Processor" class="border p-2 rounded outline-none" />
+                <input id="sm-camera" placeholder="Camera" class="border p-2 rounded outline-none" />
+                <input id="sm-battery" placeholder="Battery" class="border p-2 rounded outline-none" />
+                <input id="sm-display" placeholder="Display" class="border p-2 rounded outline-none" />
+                <div class="col-span-1 sm:col-span-2 flex justify-end gap-2 mt-4">
+                    <button type="button" onclick="closeSellModelModal()" class="border px-4 py-2 rounded font-medium">Cancel</button>
+                    <button type="submit" class="bg-black text-white px-4 py-2 rounded flex items-center gap-2 font-bold"><i data-lucide="save" class="w-4 h-4"></i> <span>Save</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTS & STATE ---
+      const API_BASE = "https://mileo.in/api";
+const STORAGE_BASE = "https://mileo.in/storage";
+
+        let state = {
+            data: null,
+            products: [],
+            repairs: [],
+            inspectors: [],
+            staff: [],
+            users: [],
+            orders: [], 
+            sellModels: [], 
+            banners: [],
+            gateways: [], // ✅ NEW
+            paymentSaving: null, // ✅ NEW
+            traffic: null,
+            loading: false,
+            editingId: null,
+            editingSellModelId: null, 
+            conversionPrices: {},
+            activeAction: null,
+            selectedOrderId: null, 
+            bannerUploading: false,
+            currentView: 'dashboard', // SPA Navigation current view
+            
+            // Filters
+            repairSearch: '', repairStatus: 'ALL', repairDate: 'ALL',
+            sellSearch: '', sellStatus: 'ALL', sellDate: 'ALL',
+            invSearch: '', invCat: 'ALL',
+            userSearch: '', userPage: 1, userLastPage: 1,
+            orderSearch: '', orderStatus: 'All', orderDate: 'All', orderPage: 1, orderLastPage: 1,
+            smSearch: '', smPage: 1, smLastPage: 1
+        };
+
+        const currentYear = new Date().getFullYear();
+        document.getElementById('current-year').textContent = currentYear;
+
+        // --- MOBILE SIDEBAR TOGGLE ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            
+            if (isHidden) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // --- SPA NAVIGATION ---
+        function switchView(viewName) {
+            state.currentView = viewName;
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            
+            const viewMap = {
+                'dashboard': 'view-dashboard',
+                'orders': 'view-orders',
+                'payments': 'view-payments', // ✅ NEW
+                'sell-models': 'view-sell-models',
+                'traffic': 'view-traffic',
+                'banners': 'view-banners',
+                'users': 'view-users',
+                'authority': 'view-authority',
+                'inventory': 'view-inventory',
+                'profile': 'view-profile' // ✅ ADDED PROFILE
+            };
+            
+            const activeId = viewMap[viewName];
+            if (activeId) {
+                document.getElementById(activeId).classList.add('active');
+            }
+            
+            if (viewName === 'profile') renderProfile(); // ✅ Render profile data when switched
+
+            // Close sidebar on mobile when navigating
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+
+            renderSidebar();
+            lucide.createIcons();
+            
+            if (viewName === 'payments') fetchGateways(); // ✅ Fetch when switching to payments
+        }
+
+        // ✅ RENDER PROFILE FUNCTION
+        function renderProfile() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                document.getElementById('profile-email-display').textContent = user.email || 'N/A';
+                document.getElementById('profile-avatar-large').textContent = (user.name || 'AD').substring(0, 2).toUpperCase();
+            }
+        }
+
+const fileInput = document.getElementById("f-files");
+const previewContainer = document.getElementById("image-previews");
+
+// ✅ STOP if already bound (prevents old code / double run)
+if (!fileInput || fileInput.dataset.bound === "true") {
+    console.warn("Image upload script already bound, skipping duplicate");
+} else {
+    fileInput.dataset.bound = "true";
+
+    let selectedFiles = [];
+
+    fileInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files);
+
+        files.forEach(file => {
+            selectedFiles.push(file);
+        });
+
+        renderPreviews();
+        updateFileInput();
+    });
+
+    function renderPreviews() {
+        previewContainer.innerHTML = "";
+
+        selectedFiles.forEach((file, index) => {
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "relative w-20 h-20 rounded overflow-hidden border";
+
+                wrapper.innerHTML = `
+                    <img src="${e.target.result}" class="w-full h-full object-cover" />
+                    <button
+                        type="button"
+                        onclick="removeImage(${index})"
+                        class="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600">
+                        ✕
+                    </button>
+                `;
+
+                previewContainer.appendChild(wrapper);
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ✅ expose only once
+    window.removeImage = function (index) {
+        selectedFiles.splice(index, 1);
+        renderPreviews();
+        updateFileInput();
+    };
+
+    function updateFileInput() {
+        const dataTransfer = new DataTransfer();
+        selectedFiles.forEach(file => dataTransfer.items.add(file));
+        fileInput.files = dataTransfer.files;
+    }
+}
+
+        // --- IST DATE HELPER ---
+        const formatISTDate = (dateString) => {
+            if(!dateString) return "N/A";
+            return new Date(dateString.replace(" ", "T")).toLocaleDateString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+            });
+        };
+
+        // --- API HELPERS ---
+        const getAuthHeader = () => {
+            const token = localStorage.getItem('token');
+            return { Authorization: `Bearer ${token}`, Accept: "application/json" };
+        };
+
+        const isWithinDateRange = (dateString, range) => {
+            if (!dateString || range === "ALL" || range === "All") return true;
+            const d = new Date(dateString);
+            const fmt = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+            const recStr = fmt(d);
+            const today = new Date();
+            const todayStr = fmt(today);
+            if (range === "TODAY" || range === "today") return recStr === todayStr;
+            if (range === "YESTERDAY" || range === "yesterday") {
+                const yest = new Date(today); yest.setDate(yest.getDate() - 1);
+                return recStr === fmt(yest);
+            }
+            if (range === "LAST7" || range === "7days") {
+                const start = new Date(); start.setDate(start.getDate() - 7);
+                return d >= start;
+            }
+            return true;
+        };
+
+        // --- DASHBOARD ACTIONS ---
+        async function fetchData() {
+            state.loading = true;
+            const token = localStorage.getItem('token');
+            if (!token) return handleLogout();
+
+            try {
+                const headers = getAuthHeader();
+                const [dash, prods, reps, insps] = await Promise.all([
+                    axios.get(`${API_BASE}/admin/dashboard`, { headers }),
+                    axios.get(`${API_BASE}/admin/products`, { headers }),
+                    axios.get(`${API_BASE}/admin/repairs`, { headers }),
+                    axios.get(`${API_BASE}/admin/inspectors`, { headers })
+                ]);
+
+                state.data = dash.data;
+                state.products = prods.data || [];
+                state.repairs = reps.data || [];
+                state.inspectors = insps.data || [];
+                
+                fetchAuthorityData();
+                fetchUsers(1);
+                fetchOrders(1);
+                fetchSellModels(1); 
+                fetchTraffic();
+                fetchBanners();
+                fetchGateways(); // ✅ NEW
+
+                renderDashboard();
+            } catch (err) {
+                console.error("Fetch Error", err);
+                if (err.response?.status === 401) handleLogout();
+            } finally {
+                state.loading = false;
+            }
+        }
+
+        // --- PAYMENT GATEWAY ACTIONS --- // ✅ NEW SECTION
+        async function fetchGateways() {
+            const loadingEl = document.getElementById('payments-loading');
+            try {
+                const res = await axios.get(`${API_BASE}/admin/payment-gateways`, { headers: getAuthHeader() });
+                state.gateways = res.data;
+                renderGateways();
+                if (loadingEl) loadingEl.classList.add('hidden');
+            } catch (err) {
+                console.error("Failed to fetch gateways", err);
+            }
+        }
+
+        function renderGateways() {
+            const container = document.getElementById('gateways-container');
+            if (!container) return;
+
+            container.innerHTML = state.gateways.map(g => {
+                const isActive = g.is_active;
+                return `
+                    <div class="bg-white p-6 rounded-xl border shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center font-bold">
+                                    ${g.slug === 'cod' ? '💵' : 'P'}
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-800">${g.name}</h3>
+                            </div>
+                            <button
+                                onclick="toggleGatewayStatus(${g.id}, ${!isActive})"
+                                class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition ${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}"
+                            >
+                                ${isActive ? 'Active' : 'Disabled'}
+                                <i data-lucide="${isActive ? 'toggle-right' : 'toggle-left'}" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+
+                        ${g.slug !== 'cod' ? `
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500 uppercase">Merchant ID</label>
+                                    <input type="text" id="gw-mid-${g.id}" class="w-full border p-2 rounded mt-1 text-sm font-mono" value="${g.merchant_id || ''}">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500 uppercase">Salt Key</label>
+                                    <input type="password" id="gw-salt-${g.id}" class="w-full border p-2 rounded mt-1 text-sm font-mono" value="${g.salt_key || ''}">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500 uppercase">Salt Index</label>
+                                    <input type="text" id="gw-index-${g.id}" class="w-full border p-2 rounded mt-1 text-sm font-mono" value="${g.salt_index || '1'}">
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button
+                                    onclick="saveGatewaySettings(${g.id})"
+                                    id="gw-save-btn-${g.id}"
+                                    class="bg-black text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-gray-800 transition"
+                                >
+                                    <i data-lucide="save" class="w-4 h-4"></i> Save Credentials
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function toggleGatewayStatus(id, newStatus) {
+            try {
+                const g = state.gateways.find(gw => gw.id === id);
+                await axios.post(`${API_BASE}/admin/payment-gateways/${id}`, {
+                    merchant_id: g.merchant_id,
+                    salt_key: g.salt_key,
+                    salt_index: g.salt_index,
+                    is_active: newStatus
+                }, { headers: getAuthHeader() });
+                fetchGateways();
+            } catch (err) {
+                alert("Failed to update status.");
+            }
+        }
+
+        async function saveGatewaySettings(id) {
+            const btn = document.getElementById(`gw-save-btn-${id}`);
+            const mid = document.getElementById(`gw-mid-${id}`).value;
+            const salt = document.getElementById(`gw-salt-${id}`).value;
+            const index = document.getElementById(`gw-index-${id}`).value;
+            const g = state.gateways.find(gw => gw.id === id);
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="animate-spin w-4 h-4"></i> Saving...`;
+            lucide.createIcons();
+
+            try {
+                await axios.post(`${API_BASE}/admin/payment-gateways/${id}`, {
+                    merchant_id: mid,
+                    salt_key: salt,
+                    salt_index: index,
+                    is_active: g.is_active
+                }, { headers: getAuthHeader() });
+                alert("Settings saved!");
+                fetchGateways();
+            } catch (err) {
+                alert("Save failed.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Save Credentials`;
+                lucide.createIcons();
+            }
+        }
+
+        async function fetchTraffic() {
+            try {
+                const res = await axios.get(`${API_BASE}/admin/traffic`, { headers: getAuthHeader() });
+                state.traffic = res.data;
+                renderTraffic();
+            } catch (error) { console.error("Error fetching traffic stats", error); }
+        }
+
+        function renderTraffic() {
+            const loading = document.getElementById('traffic-loading');
+            const content = document.getElementById('traffic-content');
+            const summary = document.getElementById('traffic-summary');
+            const breakdown = document.getElementById('device-breakdown-list');
+            if (!state.traffic) return;
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+            summary.innerHTML = `
+                <div class="p-6 rounded-xl border flex items-center gap-5 bg-blue-50 text-blue-600 border-blue-100">
+                    <div class="p-4 bg-white rounded-full shadow-sm"><i data-lucide="globe" class="w-6 h-6"></i></div>
+                    <div><p class="text-sm font-bold text-gray-500 uppercase tracking-wide">Total Visitors</p><h3 class="text-3xl font-extrabold text-gray-900">${state.traffic.total}</h3></div>
+                </div>
+                <div class="p-6 rounded-xl border flex items-center gap-5 bg-green-50 text-green-600 border-green-100">
+                    <div class="p-4 bg-white rounded-full shadow-sm"><i data-lucide="calendar" class="w-6 h-6"></i></div>
+                    <div><p class="text-sm font-bold text-gray-500 uppercase tracking-wide">Visitors Today</p><h3 class="text-3xl font-extrabold text-gray-900">${state.traffic.today}</h3></div>
+                </div>
+            `;
+            if (state.traffic.devices.length > 0) {
+                breakdown.innerHTML = state.traffic.devices.map(device => {
+                    const percentage = Math.round((device.count / state.traffic.total) * 100);
+                    const icon = device.device_type.toLowerCase() === "mobile" ? "smartphone" : "monitor";
+                    return `<div class="group"><div class="flex justify-between items-center mb-1"><span class="flex items-center gap-2 font-medium capitalize text-gray-700"><i data-lucide="${icon}" class="w-4 h-4"></i> ${device.device_type}</span><span class="font-bold text-gray-900">${device.count} Users (${percentage}%)</span></div><div class="w-full bg-gray-100 rounded-full h-2.5"><div class="bg-teal-500 h-2.5 rounded-full" style="width: ${percentage}%"></div></div></div>`;
+                }).join('');
+            } else { breakdown.innerHTML = `<div class="text-center py-8 text-gray-400">No device data recorded yet.</div>`; }
+            lucide.createIcons();
+        }
+
+        async function fetchBanners() {
+            try {
+                const res = await axios.get(`${API_BASE}/banners`);
+                state.banners = res.data;
+                renderBanners();
+            } catch (err) { console.error("Failed to fetch banners", err); }
+        }
+
+        async function handleBannerUpload(e) {
+            if (!e.target.files || e.target.files.length === 0) return;
+            state.bannerUploading = true;
+            const btn = document.getElementById('banner-upload-btn');
+            btn.innerHTML = `<i data-lucide="loader-2" class="animate-spin w-4 h-4"></i> Uploading...`;
+            const file = e.target.files[0];
+            const formData = new FormData();
+            formData.append("image", file);
+            try {
+                await axios.post(`${API_BASE}/admin/banners`, formData, { headers: getAuthHeader() });
+                alert("Banner Uploaded!");
+                fetchBanners();
+            } catch (err) { alert("Upload failed."); } finally {
+                state.bannerUploading = false;
+                btn.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i> Upload New Banner`;
+                lucide.createIcons();
+            }
+        }
+
+        async function handleBannerDelete(id) {
+            if (!confirm("Are you sure?")) return;
+            try { await axios.delete(`${API_BASE}/admin/banners/${id}`, { headers: getAuthHeader() }); fetchBanners(); } catch (err) { alert("Delete failed"); }
+        }
+
+        function renderBanners() {
+            const grid = document.getElementById('banners-grid');
+            if (state.banners.length === 0) { grid.innerHTML = `<p class="col-span-3 text-center text-gray-500">No banners found.</p>`; } else {
+                grid.innerHTML = state.banners.map(banner => `<div class="group relative bg-white rounded-xl shadow-sm border overflow-hidden"><div class="aspect-[16/9] w-full bg-gray-100"><img src="${API_BASE.replace('/api', '')}/storage/${banner.image_url}" class="w-full h-full object-cover" /></div><div class="p-3 flex justify-between items-center"><span class="text-xs text-gray-400">ID: ${banner.id}</span><button onclick="handleBannerDelete(${banner.id})" class="text-red-500 bg-red-50 p-2 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        async function fetchSellModels(page = 1) {
+            try {
+                const token = localStorage.getItem("token");
+                const res = await axios.get(`${API_BASE}/admin/sell-models?page=${page}&search=${state.smSearch}`, { headers: { Authorization: `Bearer ${token}` } });
+                const data = res.data;
+                state.sellModels = data.data || [];
+                state.smPage = data.current_page || 1;
+                state.smLastPage = data.last_page || 1;
+                renderSellModels();
+            } catch (e) { console.error(e); }
+        }
+
+        async function handleSellModelSubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem("token");
+            const url = state.editingSellModelId ? `${API_BASE}/admin/sell-models/${state.editingSellModelId}` : `${API_BASE}/admin/sell-models`;
+            const payload = new FormData();
+            const keys = ["model_name", "brand", "variant", "category", "upto_price", "price", "mrp", "ram", "processor", "camera", "battery", "display"];
+            keys.forEach(k => payload.append(k, document.getElementById(`sm-${k}`).value));
+            try {
+                const res = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }, body: payload });
+                if (res.ok) { closeSellModelModal(); fetchSellModels(state.smPage); } else { alert("Save failed"); }
+            } catch (err) { alert("Save failed"); }
+        }
+
+        async function deleteSellModel(id) {
+            if (!confirm("Delete this?")) return;
+            try { await axios.delete(`${API_BASE}/admin/sell-models/${id}`, { headers: { Authorization: `Bearer ${token}` } }); fetchSellModels(state.smPage); } catch (err) { alert("Delete failed"); }
+        }
+
+        function openSellModelModal(model = null) {
+            state.editingSellModelId = model ? model.id : null;
+            document.getElementById('sm-modal-title').textContent = model ? "Edit Model" : "Add Model";
+            const keys = ["model_name", "brand", "variant", "category", "upto_price", "price", "mrp", "ram", "processor", "camera", "battery", "display"];
+            keys.forEach(k => document.getElementById(`sm-${k}`).value = model ? (model[k] || "") : (k === 'category' ? 'mobile' : ''));
+            const modal = document.getElementById('sm-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex'); lucide.createIcons();
+        }
+
+        function closeSellModelModal() { document.getElementById('sm-modal').classList.add('hidden'); document.getElementById('sm-modal').classList.remove('flex'); }
+
+        async function fetchOrders(page = 1) {
+            try {
+                const token = localStorage.getItem("token");
+                const queryParams = new URLSearchParams({ search: state.orderSearch, status: state.orderStatus, date_range: state.orderDate, page: page.toString(), per_page: "20" });
+                const res = await axios.get(`${API_BASE}/admin/orders?${queryParams}`, { headers: { Authorization: `Bearer ${token}` } });
+                const data = res.data;
+                state.orders = data.data || [];
+                state.orderPage = data.current_page || 1;
+                state.orderLastPage = data.last_page || 1;
+                renderOrders();
+            } catch (err) { console.error(err); }
+        }
+
+        function exportOrdersPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Orders Report", 14, 15);
+            const body = state.orders.map(o => [o.order_id, `${o.product_brand ?? ""} ${o.product_model ?? ""}`.trim(), o.customer_name, o.customer_phone, `₹${o.amount}`, `${o.payment_mode} (${o.payment_status})`, o.status, formatISTDate(o.created_at)]);
+            doc.autoTable({ startY: 20, head: [["Order ID", "Product", "Customer", "Phone", "Amount", "Payment", "Status", "Date"]], body: body });
+            doc.save("orders-report.pdf");
+        }
+
+        async function handleUpdateOrderStatus(status) {
+            const id = state.selectedOrderId;
+            document.getElementById('order-modal-loading').classList.remove('hidden');
+            try {
+                const token = localStorage.getItem("token");
+                await axios.post(`${API_BASE}/admin/orders/${id}/update`, { status }, { headers: { Authorization: `Bearer ${token}` } });
+                alert("Updated!");
+                closeOrderStatusModal(); fetchOrders(state.orderPage);
+            } catch (err) { alert("Failed"); } finally { document.getElementById('order-modal-loading').classList.add('hidden'); }
+        }
+
+        function openOrderStatusModal(order) {
+            state.selectedOrderId = order.id;
+            document.getElementById('order-modal-title').textContent = `Manage Order ${order.order_id}`;
+            const modal = document.getElementById('order-status-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex'); lucide.createIcons();
+        }
+
+        function closeOrderStatusModal() { document.getElementById('order-status-modal').classList.add('hidden'); document.getElementById('order-status-modal').classList.remove('flex'); }
+
+        async function fetchAuthorityData() {
+            try {
+                const res = await axios.get(`${API_BASE}/admin/authority`, { headers: getAuthHeader() });
+                state.staff = res.data || []; renderAuthority();
+            } catch (err) { console.error(err); }
+        }
+
+        async function fetchUsers(page = 1) {
+            try {
+                const token = localStorage.getItem("token");
+                const res = await fetch(`${API_BASE}/admin/users?page=${page}&search=${state.userSearch}`, { headers: { Authorization: `Bearer ${token}` } });
+                const data = await res.json();
+                if (data.data) { state.users = data.data; state.userPage = data.current_page; state.userLastPage = data.last_page; renderUsers(); }
+            } catch (error) { console.error(error); }
+        }
+
+        async function toggleUserStatus(id) {
+            if(!confirm("Are you sure?")) return;
+            try {
+                const token = localStorage.getItem("token");
+                const res = await fetch(`${API_BASE}/admin/users/${id}/toggle-status`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+                const data = await res.json();
+                if (res.ok) { alert(data.message); fetchUsers(state.userPage); } else { alert(data.error); }
+            } catch (error) { alert("Network error"); }
+        }
+
+        // --- RENDERING ---
+        function renderDashboard() {
+            renderStats();
+            renderRepairs();
+            renderSells();
+            renderUsers();
+            renderInventory();
+            renderOrders();
+            renderSellModels(); 
+            renderBanners();
+            renderTraffic();
+            renderSidebar();
+            lucide.createIcons();
+        }
+
+        function renderStats() {
+            if (!state.data) return;
+            const stats = state.data.stats;
+            const container = document.getElementById('stats-container');
+            container.innerHTML = `
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500"><p class="text-gray-500 text-xs font-bold uppercase">Total Sell Orders</p><h2 class="text-3xl font-bold mt-1 text-gray-800">${stats.total_sell}</h2></div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-500"><p class="text-gray-500 text-xs font-bold uppercase">Pending Sell</p><h2 class="text-3xl font-bold mt-1 text-gray-800">${stats.pending_sell}</h2></div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500"><p class="text-gray-500 text-xs font-bold uppercase">Items in Stock</p><h2 class="text-3xl font-bold mt-1 text-gray-800">${state.products.length}</h2></div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500"><p class="text-gray-500 text-xs font-bold uppercase">Total Repairs</p><h2 class="text-3xl font-bold mt-1 text-gray-800">${stats.total_repair}</h2></div>
+            `;
+        }
+
+        function renderSellModels() {
+            const body = document.getElementById('sm-table-body');
+            const pageInfo = document.getElementById('sm-page-info');
+            pageInfo.textContent = `Page ${state.smPage} of ${state.smLastPage}`;
+            if (state.sellModels.length === 0) { body.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500 font-bold">No models found.</td></tr>`; return; }
+            body.innerHTML = state.sellModels.map(m => `<tr class="hover:bg-gray-50"><td class="px-6 py-4 font-bold text-gray-800">${m.brand} ${m.model_name}</td><td class="px-6 py-4"><div class="text-sm">${m.variant}</div><div class="text-xs text-gray-500">${m.ram}</div></td><td class="px-6 py-4 text-green-600 font-bold">₹${(m.upto_price || 0).toLocaleString()}</td><td class="px-6 py-4">₹${m.price ? m.price.toLocaleString() : "-"}</td><td class="px-6 py-4 text-right space-x-2"><button onclick='openSellModelModal(${JSON.stringify(m)})' class="text-blue-600"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button onclick="deleteSellModel(${m.id})" class="text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('');
+            document.getElementById('sm-prev-btn').disabled = state.smPage === 1;
+            document.getElementById('sm-next-btn').disabled = state.smPage === state.smLastPage;
+            lucide.createIcons();
+        }
+
+        function renderOrders() {
+            const body = document.getElementById('orders-table-body');
+            const pageInfo = document.getElementById('order-page-info');
+            pageInfo.textContent = `Page ${state.orderPage} of ${state.orderLastPage}`;
+            if (state.orders.length === 0) { body.innerHTML = `<tr><td colspan="8" class="p-10 text-center">No orders found.</td></tr>`; return; }
+            body.innerHTML = state.orders.map(order => {
+                const statusStyles = { PENDING: "bg-gray-100 text-gray-600", PROCESSING: "bg-blue-100 text-blue-800", SHIPPED: "bg-purple-100 text-purple-800", DELIVERED: "bg-green-100 text-green-800", CANCELLED: "bg-red-100 text-red-800" };
+                const sc = statusStyles[order.status] || "bg-gray-100 text-gray-600";
+                return `<tr class="hover:bg-gray-50"><td class="px-6 py-4 font-bold">${order.product_brand} ${order.product_model}</td><td class="px-6 py-4 font-mono text-xs">${order.order_id}</td><td class="px-6 py-4"><div class="font-bold text-sm">${order.customer_name}</div><div class="text-xs text-gray-500">${order.customer_phone}</div></td><td class="px-6 py-4 font-bold">₹${order.amount.toLocaleString()}</td><td class="px-6 py-4 text-[10px] font-bold uppercase">${order.payment_mode} <br/> <span>(${order.payment_status})</span></td><td class="px-6 py-4"><span class="px-2 py-1 rounded-full text-[10px] font-bold ${sc}">${order.status}</span></td><td class="px-6 py-4 text-xs text-gray-500">${formatISTDate(order.created_at)}</td><td class="px-6 py-4 text-right"><button onclick='openOrderStatusModal(${JSON.stringify(order)})' class="text-blue-600 p-2"><i data-lucide="eye" class="w-4 h-4"></i></button></td></tr>`
+            }).join('');
+            document.getElementById('order-prev-btn').disabled = state.orderPage === 1;
+            document.getElementById('order-next-btn').disabled = state.orderPage === state.orderLastPage;
+            lucide.createIcons();
+        }
+
+        function renderRepairs() {
+            const body = document.getElementById('repair-table-body');
+            const filtered = state.repairs.filter(r => {
+                const search = (document.getElementById('repair-search-input')?.value || "").toLowerCase();
+                const ms = (r.customer_name || "").toLowerCase().includes(search) || (r.repair_code || "").toLowerCase().includes(search);
+                const mstat = state.repairStatus === "ALL" || r.status.trim().toUpperCase() === state.repairStatus;
+                const mdate = isWithinDateRange(r.created_at || r.preferred_date, state.repairDate);
+                return ms && mstat && mdate;
+            });
+            body.innerHTML = filtered.map(r => `<tr class="hover:bg-gray-50 transition-colors"><td class="px-6 py-4 font-mono font-bold text-xs">${r.repair_code}</td><td class="px-6 py-4"><div class="font-bold text-gray-800">${r.brand} ${r.model}</div></td><td class="px-6 py-4"><div class="flex flex-wrap gap-1">${(r.issues || []).map(i => `<span class="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded">${i}</span>`).join('')}</div></td><td class="px-6 py-4 text-sm"><div class="font-semibold">${r.customer_name}</div></td><td class="px-6 py-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${r.status.toUpperCase() === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">${r.status}</span></td><td class="px-6 py-4 text-right"><button onclick="openActionModal('repair', ${r.id}, '${r.status}', ${r.inspector_id || "''"})" class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs">Manage</button></td></tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderSells() {
+            const body = document.getElementById('sell-table-body');
+            const filtered = (state.data?.sell_orders || []).filter(s => {
+                const search = (document.getElementById('sell-search-input')?.value || "").toLowerCase();
+                const ms = (s.customer_name || "").toLowerCase().includes(search) || (s.model || "").toLowerCase().includes(search);
+                const mstat = state.sellStatus === "ALL" || s.status.toLowerCase() === state.sellStatus.toLowerCase();
+                const mdate = isWithinDateRange(s.created_at, state.sellDate);
+                return ms && mstat && mdate;
+            });
+            body.innerHTML = filtered.map(s => `<tr class="hover:bg-gray-50"><td class="px-6 py-4 font-bold">#${s.id}</td><td class="px-6 py-4"><div class="font-bold text-gray-800">${s.model}</div><div class="text-red-600 font-bold">Buyback: ₹${(s.price || 0).toLocaleString()}</div></td><td class="px-6 py-4 text-sm text-gray-600"><div class="font-semibold">${s.customer_name || "N/A"}</div></td><td class="px-6 py-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${s.status.toLowerCase() === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">${s.status}</span><br/>${s.status.toLowerCase() !== 'moved to inventory' ? `<button onclick="openActionModal('sell', ${s.id}, '${s.status}', ${s.inspector_id || "''"})" class="block mt-2 text-blue-600 text-xs">Manage</button>` : ''}</td><td class="px-6 py-4">${s.status.toLowerCase() !== 'moved to inventory' ? `<div class="flex flex-col gap-2"><input type="number" id="conv-p-${s.id}" placeholder="Sales Price" class="border p-1 text-sm rounded max-w-[120px]" onchange="updateConvPrice(${s.id}, this.value)"><button onclick="convertSell(${s.id})" class="text-xs bg-green-600 text-white px-3 py-1 rounded font-bold">Convert</button></div>` : `<span class="text-xs text-blue-600 font-semibold italic">Ready</span>`}</td></tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderUsers() {
+            const body = document.getElementById('users-table-body');
+            const totalLabel = document.getElementById('total-users-label');
+            const pageInfo = document.getElementById('user-page-info');
+            totalLabel.textContent = `Total Users: ${state.users.length}+`;
+            pageInfo.textContent = `Page ${state.userPage} of ${state.userLastPage}`;
+            body.innerHTML = state.users.map(user => `<tr class="hover:bg-gray-50 group"><td class="px-6 py-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold overflow-hidden">${user.avatar ? `<img src="${user.avatar}" class="w-full h-full object-cover"/>` : user.name.charAt(0)}</div><div><p class="font-bold text-gray-900">${user.name}</p><p class="text-xs text-gray-500">${user.email}</p></div></div></td><td class="px-6 py-4"><span class="text-[10px] px-2 py-1 rounded font-bold uppercase border ${user.role === 'admin' ? 'bg-purple-50 text-purple-700 border-purple-200' : 'bg-gray-100 text-gray-600 border-gray-200'}">${user.role}</span></td><td class="px-6 py-4">${user.account_status === 'suspended' ? `<span class="text-red-600 font-bold text-xs bg-red-50 px-2 py-1 rounded border border-red-200">Suspended</span>` : `<span class="text-green-600 font-bold text-xs bg-green-50 px-2 py-1 rounded border border-green-200">Active</span>`}</td><td class="px-6 py-4 text-sm text-gray-500">${new Date(user.created_at).toLocaleDateString()}</td><td class="px-6 py-4 text-right"><button onclick="toggleUserStatus(${user.id})" class="text-xs font-bold transition ${user.account_status === 'active' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'} px-3 py-1.5 rounded-lg">${user.account_status === 'active' ? 'Suspend' : 'Unsuspend'}</button></td></tr>`).join('');
+            document.getElementById('user-prev-btn').disabled = state.userPage === 1;
+            document.getElementById('user-next-btn').disabled = state.userPage === state.userLastPage;
+            lucide.createIcons();
+        }
+
+        function renderInventory() {
+            const body = document.getElementById('inventory-table-body');
+            const filtered = state.products.filter(p => {
+                const search = state.invSearch.toLowerCase();
+                const ms = (p.brand || "").toLowerCase().includes(search) || (p.model_name || "").toLowerCase().includes(search);
+                const mc = state.invCat === "ALL" || p.category === state.invCat;
+                return ms && mc;
+            });
+            document.getElementById('inv-count').textContent = `(${filtered.length})`;
+            body.innerHTML = filtered.map(p => `<tr class="hover:bg-gray-50"><td class="p-4 align-top"><div class="flex gap-1">${(p.images || []).slice(0, 3).map(img => `<div class="w-[40px] h-[40px] border rounded overflow-hidden bg-gray-100 shadow-sm"><img src="${API_BASE.replace('/api', '')}/storage/${img.image_path}" class="w-full h-full object-cover" /></div>`).join('')}</div></td><td class="px-6 py-3 text-xs text-gray-600"><div class="font-bold text-gray-900 text-sm">${p.brand} ${p.model_name}</div><div>${p.condition} (${p.category})</div></td><td class="px-6 py-3 text-green-600 font-bold text-sm">₹${parseInt(p.price || 0).toLocaleString()}</td><td class="px-6 py-3 text-right"><div class="flex justify-end gap-2"><button onclick="toggleFeatured(${p.id})" class="p-2 rounded-lg ${p.is_featured ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-400'}"><i data-lucide="star" class="w-4 h-4"></i></button><button onclick="editProduct(${p.id})" class="p-2 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="edit" class="w-4 h-4"></i></button><button onclick="deleteProduct(${p.id})" class="p-2 bg-red-100 text-red-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderAuthority() {
+            const body = document.getElementById('authority-table-body');
+            const emptyMsg = document.getElementById('authority-empty');
+            if (state.staff.length === 0) { body.innerHTML = ''; emptyMsg.classList.remove('hidden'); return; }
+            emptyMsg.classList.add('hidden');
+            body.innerHTML = state.staff.map(user => `<tr class="border-b hover:bg-gray-50 transition"><td class="p-4 flex items-center gap-3"><div class="w-8 h-8 bg-purple-50 rounded-full flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-purple-600"></i></div><div><p class="font-medium text-gray-800 text-sm">${user.name}</p><p class="text-xs text-gray-500">${user.email}</p></div></td><td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">${user.role}</span></td><td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${user.account_status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${user.account_status}</span></td><td class="p-4"><button onclick="toggleAuthorityStatus(${user.id}, '${user.account_status}')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition ${user.account_status === 'active' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}"><i data-lucide="${user.account_status === 'active' ? 'ban' : 'check-circle'}" class="w-3.5 h-3.5"></i> ${user.account_status === 'active' ? 'Suspend' : 'Unsuspend'}</button></td></tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderSidebar() {
+            const sidebarLinks = [
+                { id: 'dashboard', name: 'Dashboard', icon: 'layout-dashboard' },
+                { id: 'orders', name: 'Order Management', icon: 'shopping-cart' },
+                { id: 'payments', name: 'Payment Gateways', icon: 'credit-card' }, // ✅ NEW
+                { id: 'sell-models', name: 'Sell Model Management', icon: 'list' },
+                { id: 'traffic', name: 'Traffic Analysis', icon: 'bar-chart-3' },
+                { id: 'banners', name: 'Home Page Banner', icon: 'image' },
+                { id: 'users', name: 'User Management', icon: 'users' },
+                { id: 'authority', name: 'Authority Management', icon: 'shield' },
+                { id: 'inventory', name: 'Product & Inventory', icon: 'box' },
+            ];
+            const nav = document.getElementById('sidebar-nav');
+            nav.innerHTML = sidebarLinks.map(link => `
+                <a href="javascript:void(0)" onclick="switchView('${link.id}')" class="${state.currentView === link.id ? 'bg-green-50 text-green-600 border-l-4 lg:border-l-0 lg:border-r-4 border-green-600' : 'text-gray-600 hover:bg-green-50 hover:text-green-600'} flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors group mb-1" title="${link.name}">
+                    <i data-lucide="${link.icon}" class="w-5 h-5 mr-3 ${state.currentView === link.id ? 'text-green-600' : 'text-gray-400 group-hover:text-green-600'}"></i>
+                    <span class="truncate">${link.name}</span>
+                </a>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- FORM ACTIONS ---
+        async function submitAuthorityForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('auth-submit-btn');
+            const spinner = document.getElementById('auth-spinner');
+            const btnText = document.getElementById('auth-btn-text');
+            const payload = { name: document.getElementById('auth-name').value, email: document.getElementById('auth-email').value, password: document.getElementById('auth-pass').value, role: document.getElementById('auth-role').value };
+            btn.disabled = true; spinner.classList.remove('hidden'); btnText.classList.add('hidden');
+            try { await axios.post(`${API_BASE}/admin/authority`, payload, { headers: getAuthHeader() }); alert("Added!"); document.getElementById('authority-form').reset(); fetchAuthorityData(); } catch (err) { alert("Failed"); } finally { btn.disabled = false; spinner.classList.add('hidden'); btnText.classList.remove('hidden'); }
+        }
+
+        async function toggleAuthorityStatus(id, currentStatus) {
+            if (!confirm("Are you sure?")) return;
+            try { await axios.patch(`${API_BASE}/admin/authority/${id}/status`, {}, { headers: getAuthHeader() }); fetchAuthorityData(); } catch (err) { alert("Error"); }
+        }
+
+        function resetProductForm() {
+            state.editingId = null;
+            document.getElementById('form-title').innerHTML = `<i data-lucide="plus-circle" class="text-blue-600"></i> Add New Product`;
+            document.getElementById('btn-submit').textContent = "Add Product +";
+            document.getElementById('btn-submit').className = "w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-lg";
+            document.getElementById('btn-cancel').classList.add('hidden');
+            const ids = ['f-brand', 'f-model', 'f-variant', 'f-price', 'f-mrp', 'f-processor', 'f-ram', 'f-display', 'f-camera', 'f-battery', 'f-desc', 'f-files'];
+            ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+            document.getElementById('f-category').value = 'Mobile';
+            document.getElementById('f-condition').value = 'Refurbished - Superb';
+            document.getElementById('f-featured').checked = false;
+            document.getElementById('image-previews').innerHTML = '';
+            lucide.createIcons();
+        }
+
+        async function submitProductForm() {
+            const formData = new FormData();
+            formData.append('category', document.getElementById('f-category').value);
+            formData.append('brand', document.getElementById('f-brand').value);
+            formData.append('model_name', document.getElementById('f-model').value);
+            formData.append('variant', document.getElementById('f-variant').value);
+            formData.append('price', document.getElementById('f-price').value);
+            formData.append('mrp', document.getElementById('f-mrp').value);
+            formData.append('processor', document.getElementById('f-processor').value);
+            formData.append('ram', document.getElementById('f-ram').value);
+            formData.append('display', document.getElementById('f-display').value);
+            formData.append('camera', document.getElementById('f-camera').value);
+            formData.append('battery', document.getElementById('f-battery').value);
+            formData.append('condition', document.getElementById('f-condition').value);
+            formData.append('description', document.getElementById('f-desc').value);
+            formData.append('is_featured', document.getElementById('f-featured').checked ? 1 : 0);
+            const fileInput = document.getElementById('f-files');
+            for (let i = 0; i < fileInput.files.length; i++) { formData.append('images[]', fileInput.files[i]); }
+            try {
+                const url = state.editingId ? `${API_BASE}/admin/products/${state.editingId}` : `${API_BASE}/admin/products`;
+                const headers = { ...getAuthHeader(), "Content-Type": "multipart/form-data" };
+                await axios.post(url, formData, { headers });
+                alert("Success!"); resetProductForm(); fetchData();
+            } catch (err) { alert("Error"); }
+        }
+
+        function editProduct(id) {
+            const p = state.products.find(x => x.id === id); if (!p) return;
+            state.editingId = id;
+            document.getElementById('form-title').innerHTML = `<i data-lucide="edit" class="text-yellow-600"></i> Edit Product #${id}`;
+            document.getElementById('btn-submit').textContent = "Update Product";
+            document.getElementById('btn-submit').className = "w-full bg-yellow-600 text-white font-bold py-3 rounded-lg shadow-lg";
+            document.getElementById('btn-cancel').classList.remove('hidden');
+            document.getElementById('f-category').value = p.category;
+            document.getElementById('f-brand').value = p.brand;
+            document.getElementById('f-model').value = p.model_name;
+            document.getElementById('f-variant').value = p.variant;
+            document.getElementById('f-price').value = p.price;
+            document.getElementById('f-mrp').value = p.mrp;
+            document.getElementById('f-processor').value = p.processor;
+            document.getElementById('f-ram').value = p.ram;
+            document.getElementById('f-display').value = p.display;
+            document.getElementById('f-camera').value = p.camera;
+            document.getElementById('f-battery').value = p.battery;
+            document.getElementById('f-condition').value = p.condition;
+            document.getElementById('f-desc').value = p.description || '';
+            document.getElementById('f-featured').checked = !!p.is_featured;
+            lucide.createIcons();
+            document.getElementById('product-form-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Delete this?")) return;
+            try { await axios.delete(`${API_BASE}/admin/products/${id}`, { headers: getAuthHeader() }); fetchData(); } catch (err) { alert("Delete failed"); }
+        }
+
+        async function toggleFeatured(id) {
+            try { await axios.put(`${API_BASE}/admin/products/${id}/toggle-featured`, {}, { headers: getAuthHeader() }); fetchData(); } catch (err) { alert("Failed"); }
+        }
+
+        function openActionModal(type, id, status, inspectorId) {
+            state.activeAction = { type, id };
+            const modal = document.getElementById('action-modal');
+            const inspSelect = document.getElementById('modal-inspector');
+            inspSelect.innerHTML = `<option value="">-- Select Inspector --</option>` + state.inspectors.map(i => `<option value="${i.id}" ${i.id == inspectorId ? 'selected' : ''}>${i.name}</option>`).join('');
+            document.getElementById('modal-status').value = status.toUpperCase();
+            modal.classList.remove('hidden'); modal.classList.add('flex'); lucide.createIcons();
+        }
+
+        function closeActionModal() { document.getElementById('action-modal').classList.add('hidden'); document.getElementById('action-modal').classList.remove('flex'); }
+
+        async function saveModalChanges() {
+            const { type, id } = state.activeAction;
+            const status = document.getElementById('modal-status').value;
+            const inspector_id = document.getElementById('modal-inspector').value;
+            try {
+                const endpoint = type === 'sell' ? `/admin/sell-requests/${id}/update` : `/admin/repair-requests/${id}/update`;
+                await axios.post(`${API_BASE}${endpoint}`, { status, inspector_id }, { headers: getAuthHeader() });
+                alert("Updated!"); closeActionModal(); fetchData();
+            } catch (err) { alert("Update failed"); }
+        }
+
+        function updateConvPrice(id, val) { state.conversionPrices[id] = val; }
+
+        async function convertSell(id) {
+            const price = state.conversionPrices[id];
+            if (!price) return alert("Set a sales price first.");
+            if (!confirm("Convert to inventory?")) return;
+            try {
+                await axios.post(`${API_BASE}/admin/sell-request/${id}/to-inventory`, { selling_price: price }, { headers: getAuthHeader() });
+                alert("Converted!"); fetchData();
+            } catch (err) { alert("Conversion failed"); }
+        }
+
+        async function handleStaffLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('login-error');
+            const btn = document.getElementById('login-button');
+            const spinner = document.getElementById('loading-spinner');
+            errorBox.classList.add('hidden'); btn.disabled = true; spinner.classList.remove('hidden');
+            try {
+                const res = await axios.post(`${API_BASE}/login`, { email, password });
+                const { user, token } = res.data;
+                if (user.role === "admin" || user.role === "inspector") {
+                    localStorage.setItem("token", token); localStorage.setItem("user", JSON.stringify(user)); showDashboard();
+                } else { showError("Access Denied: Staff only."); }
+            } catch (err) { showError("Login failed."); } finally { btn.disabled = false; spinner.classList.add('hidden'); }
+        }
+
+        function showError(msg) { const box = document.getElementById('login-error'); box.textContent = msg; box.classList.remove('hidden'); }
+
+        function showDashboard() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('user-name').textContent = user.name;
+            document.getElementById('user-avatar').textContent = user.name.substring(0,2);
+            fetchData();
+            switchView('dashboard');
+        }
+
+        function handleLogout() { localStorage.clear(); location.reload(); }
+
+        // --- EVENT LISTENERS ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            if (localStorage.getItem('token')) showDashboard();
+            
+            document.getElementById('login-form').addEventListener('submit', handleStaffLogin);
+            document.getElementById('authority-form').addEventListener('submit', submitAuthorityForm);
+            document.getElementById('sm-form').addEventListener('submit', handleSellModelSubmit);
+
+            // Filter Listeners
+            document.getElementById('repair-search-input').addEventListener('input', () => renderRepairs());
+            document.getElementById('repair-status-filter').addEventListener('change', (e) => { state.repairStatus = e.target.value; renderRepairs(); });
+            document.getElementById('repair-date-filter').addEventListener('change', (e) => { state.repairDate = e.target.value; renderRepairs(); });
+            
+            document.getElementById('sell-search-input').addEventListener('input', () => renderSells());
+            document.getElementById('sell-status-filter').addEventListener('change', (e) => { state.sellStatus = e.target.value; renderSells(); });
+            document.getElementById('sell-date-filter').addEventListener('change', (e) => { state.sellDate = e.target.value; renderSells(); });
+
+            document.getElementById('inv-search').addEventListener('input', (e) => { state.invSearch = e.target.value; renderInventory(); });
+            document.getElementById('inv-cat-filter').addEventListener('change', (e) => { state.invCat = e.target.value; renderInventory(); });
+            
+            document.getElementById('order-search').addEventListener('input', (e) => {
+                state.orderSearch = e.target.value;
+                clearTimeout(this.userST); this.userST = setTimeout(() => fetchOrders(1), 500);
+            });
+            document.getElementById('order-status-filter').addEventListener('change', (e) => { state.orderStatus = e.target.value; fetchOrders(1); });
+            document.getElementById('order-date-filter').addEventListener('change', (e) => { state.orderDate = e.target.value; fetchOrders(1); });
+            document.getElementById('order-prev-btn').addEventListener('click', () => fetchOrders(state.orderPage - 1));
+            document.getElementById('order-next-btn').addEventListener('click', () => fetchOrders(state.orderPage + 1));
+
+            document.getElementById('sm-search').addEventListener('input', (e) => {
+                state.smSearch = e.target.value;
+                clearTimeout(this.smST); this.smST = setTimeout(() => fetchSellModels(1), 500);
+            });
+            document.getElementById('sm-prev-btn').addEventListener('click', () => fetchSellModels(state.smPage - 1));
+            document.getElementById('sm-next-btn').addEventListener('click', () => fetchSellModels(state.smPage + 1));
+
+            document.getElementById('user-search').addEventListener('input', (e) => {
+                state.userSearch = e.target.value;
+                clearTimeout(this.uST); this.uST = setTimeout(() => fetchUsers(1), 500);
+            });
+            document.getElementById('user-prev-btn').addEventListener('click', () => fetchUsers(state.userPage - 1));
+            document.getElementById('user-next-btn').addEventListener('click', () => fetchUsers(state.userPage + 1));
+        });
+    </script>
+</body>
+</html>

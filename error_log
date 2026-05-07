@@ -1,0 +1,32 @@
+[01-May-2026 19:25:27 UTC] PHP Warning:  require(/home/mileoin/public_html/../casheco_backend/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:25:27 UTC] PHP Warning:  require(/home/mileoin/public_html/../casheco_backend/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:25:27 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/../casheco_backend/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home/mileoin/public_html/index.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:25:33 UTC] PHP Warning:  require(/home/mileoin/public_html/../casheco_backend/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:25:33 UTC] PHP Warning:  require(/home/mileoin/public_html/../casheco_backend/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:25:33 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/../casheco_backend/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home/mileoin/public_html/index.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/index.php on line 14
+[01-May-2026 19:31:34 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 8.1.34. in /home/mileoin/casheco_backend/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/mileoin/casheco_backend/vendor/composer/autoload_real.php(25): require()
+#1 /home/mileoin/casheco_backend/vendor/autoload.php(22): ComposerAutoloaderInitc514d8f7b9fc5970bdd94287905ef584::getLoader()
+#2 /home/mileoin/public_html/index.php(14): require('/home/mileoin/c...')
+#3 {main}
+  thrown in /home/mileoin/casheco_backend/vendor/composer/platform_check.php on line 22
+[01-May-2026 20:04:49 UTC] PHP Parse error:  syntax error, unexpected token "use" in /home/mileoin/public_html/index.php on line 9
+[01-May-2026 20:04:51 UTC] PHP Parse error:  syntax error, unexpected token "use" in /home/mileoin/public_html/index.php on line 9
+[01-May-2026 20:04:55 UTC] PHP Parse error:  syntax error, unexpected token "use" in /home/mileoin/public_html/index.php on line 9
+[02-May-2026 11:11:53 UTC] PHP Warning:  unlink(/home/mileoin/public_html/storage): Is a directory in /home/mileoin/public_html/link.php on line 7
+[02-May-2026 11:11:53 UTC] PHP Warning:  symlink(): File exists in /home/mileoin/public_html/link.php on line 10
+[02-May-2026 11:17:57 UTC] PHP Warning:  unlink(/home/mileoin/public_html/storage): Is a directory in /home/mileoin/public_html/link.php on line 7
+[02-May-2026 11:17:57 UTC] PHP Warning:  symlink(): File exists in /home/mileoin/public_html/link.php on line 10
+[02-May-2026 11:17:59 UTC] PHP Warning:  unlink(/home/mileoin/public_html/storage): Is a directory in /home/mileoin/public_html/link.php on line 7
+[02-May-2026 11:17:59 UTC] PHP Warning:  symlink(): File exists in /home/mileoin/public_html/link.php on line 10
+[02-May-2026 11:17:59 UTC] PHP Warning:  unlink(/home/mileoin/public_html/storage): Is a directory in /home/mileoin/public_html/link.php on line 7
+[02-May-2026 11:17:59 UTC] PHP Warning:  symlink(): File exists in /home/mileoin/public_html/link.php on line 10
+[02-May-2026 11:18:06 UTC] PHP Warning:  unlink(/home/mileoin/public_html/storage): Is a directory in /home/mileoin/public_html/link.php on line 7
+[02-May-2026 11:18:06 UTC] PHP Warning:  symlink(): File exists in /home/mileoin/public_html/link.php on line 10

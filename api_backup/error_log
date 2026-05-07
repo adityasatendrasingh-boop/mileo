@@ -1,0 +1,182 @@
+[01-Jan-2026 09:39:55 Asia/Kolkata] PHP Fatal error:  Cannot use Illuminate\Support\Facades\Artisan as Artisan because the name is already in use in /home/jiliapii/casheco_core/routes/web.php on line 35
+[01-Jan-2026 09:47:05 Asia/Kolkata] PHP Fatal error:  Cannot declare class App\Http\Controllers\PhonePeController, because the name is already in use in /home/jiliapii/casheco_core/routes/web.php on line 11
+[01-May-2026 19:43:43 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:43:43 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:43:43 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:43:58 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:43:58 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:43:58 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:44:49 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:44:49 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:44:49 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:48:32 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:55 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:55 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:55 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:58 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:58 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:50:58 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:51:10 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:51:10 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:51:10 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:49 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:49 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:49 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:51 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:51 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:53:51 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:54:46 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:54:46 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 19:54:46 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:06:15 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:06:15 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:06:15 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:07:15 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:07:15 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:07:15 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:08 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:08 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:08 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:11 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:11 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:11 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:18 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:18 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:18 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:25 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:25 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:25 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:08:52 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:10:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:11:57 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:50 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:56 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:56 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:12:56 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:16:04 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Warning:  require(/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php): Failed to open stream: No such file or directory in /home/mileoin/public_html/api/index.php on line 13
+[01-May-2026 20:17:21 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/mileoin/public_html/api/../../casheco_core/vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/mileoin/public_html/api/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/mileoin/public_html/api/index.php on line 13
